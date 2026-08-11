@@ -113,6 +113,30 @@ async function addNote(contactId, body) {
   if (!r.ok) throw new Error(`GHL note ${r.status}: ${(await r.text()).slice(0, 160)}`);
 }
 
+// The date and time inputs arrive as "YYYY-MM-DD" and "HH:MM". Formatted by
+// splitting the strings rather than via Date: `new Date("2026-08-12")` is UTC
+// midnight, so rendering it in Phoenix would show the 11th — a referral booked
+// for the wrong day is worse than no date at all. Either part may be missing.
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function prettyWhen(dateStr, timeStr) {
+  const d = String(dateStr || "").trim();
+  const t = String(timeStr || "").trim();
+  if (!d && !t) return "";
+  const parts = [];
+  if (d) {
+    const [y, m, day] = d.split("-").map(Number);
+    parts.push(y && m >= 1 && m <= 12 && day ? `${MONTHS[m - 1]} ${day}, ${y}` : d);
+  }
+  if (t) {
+    const [hh, mm] = t.split(":").map(Number);
+    if (Number.isFinite(hh) && Number.isFinite(mm)) {
+      const ampm = hh < 12 ? "AM" : "PM";
+      parts.push(`${hh % 12 === 0 ? 12 : hh % 12}:${String(mm).padStart(2, "0")} ${ampm}`);
+    } else parts.push(t);
+  }
+  return parts.join(" at ");
+}
+
 module.exports = async function handler(req, res) {
   const dryRun = (req.query && req.query.dryRun === "1");
   if (dryRun) {
@@ -151,6 +175,10 @@ module.exports = async function handler(req, res) {
   const propertyType = String(b.propertyType || "").trim();
   const areaSize = String(b.areaSize || "").trim();
   const referrer = String(b.referrer || "").trim();
+  // Optional — a rep submitting from the driveway shouldn't be blocked on a
+  // date the customer hasn't picked yet. Absent means absent, not "today".
+  const preferredWhen = prettyWhen(b.preferredDate, b.preferredTime);
+  const notes = String(b.notes || "").trim();
 
   const missing = ["firstName", "lastName", "email", "phone", "street", "salesRep", "leadType", "service", "propertyType", "areaSize"]
     .filter((k) => !String(b[k] || "").trim());
@@ -202,6 +230,8 @@ module.exports = async function handler(req, res) {
         `Property type: ${propertyType}`,
         `Approx. area: ${areaSize}`,
         `Address: ${[street, b.city, b.state, b.postalCode].filter(Boolean).join(", ")}`,
+        preferredWhen ? `Preferred: ${preferredWhen}` : "",
+        notes ? `Notes: ${notes}` : "",
         referrer ? `Referrer param: ${referrer}` : "",
       ].filter(Boolean).join("\n"));
     } catch (e) { noteError = String(e.message || e); console.error("[salesrep-referral] note failed:", noteError); }
@@ -214,6 +244,8 @@ module.exports = async function handler(req, res) {
       `*Service:* ${service}`,
       `*Property:* ${propertyType} · ${areaSize}`,
       `*Address:* ${[street, b.city, b.state, b.postalCode].filter(Boolean).join(", ")}`,
+      ...(preferredWhen ? [`*Preferred:* ${preferredWhen}`] : []),
+      ...(notes ? [`*Notes:* ${notes}`] : []),
       `*GHL contact:* <https://app.gohighlevel.com/v2/location/${LOC}/contacts/detail/${contact.id}|${contact.new ? "created" : "updated"}>`,
       opportunityId
         ? `*Pipeline:* ${stage.pipelineName} → ${stage.stageName}`

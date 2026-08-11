@@ -417,6 +417,10 @@
       transition:border-color var(--t), box-shadow var(--t);
     }
     .field::placeholder { color:#9bb09b; }
+    /* Optional fields say so in the label — a rep shouldn't have to submit the
+       form to find out which ones they can skip. */
+    .rf-f label .opt { font-weight:500; color:var(--muted); letter-spacing:0; }
+    textarea.field { min-height:104px; resize:vertical; line-height:1.55; }
     .field:focus { outline:none; border-color:var(--g5); box-shadow:0 0 0 4px rgba(40,184,40,.14); }
     select.field {
       appearance:none; cursor:pointer; padding-right:38px;
@@ -711,6 +715,21 @@
             </div>
             <input type="hidden" id="service" required>
           </div>
+
+          <div class="rf-f">
+            <label for="preferredDate">Preferred date <span class="opt">(optional)</span></label>
+            <input class="field" id="preferredDate" type="date">
+          </div>
+
+          <div class="rf-f">
+            <label for="preferredTime">Preferred time <span class="opt">(optional)</span></label>
+            <input class="field" id="preferredTime" type="time">
+          </div>
+
+          <div class="rf-f rf-full">
+            <label for="notes">Notes <span class="opt">(optional)</span></label>
+            <textarea class="field" id="notes" rows="4" placeholder="Anything the team should know — gate code, dogs on site, access, what the customer asked for."></textarea>
+          </div>
         </div>
 
         <!-- Honeypot + referrer passthrough -->
@@ -917,7 +936,10 @@
       areaSize: byId('areaSize').value.trim(),
       service: byId('service').value,
       referrer: byId('referrer').value.trim(),
-      company: byId('company').value
+      company: byId('company').value,
+      preferredDate: byId('preferredDate').value,
+      preferredTime: byId('preferredTime').value,
+      notes: byId('notes').value.trim()
     };
 
     var required = [['firstName','First name'],['lastName','Last name'],['phone','Phone'],['email','Email'],
