@@ -306,14 +306,20 @@
     Array.prototype.forEach.call(emails, attachEmailValidator);
   }
 
-  // Run automatically once the DOM is ready (defer-scripts already wait for parsing).
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { autoAttach(); });
-  } else {
-    autoAttach();
+  // Run automatically once the DOM is ready (defer-scripts already wait for
+  // parsing). Guarded so the file can also be required from Node: the server
+  // needs the same rules, because a client-side check is bypassed by POSTing
+  // straight at the API.
+  var hasDom = typeof document !== 'undefined';
+  if (hasDom) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { autoAttach(); });
+    } else {
+      autoAttach();
+    }
   }
 
-  window.AGTFormValidation = {
+  var api = {
     validatePhone: validatePhone,
     validateEmail: validateEmail,
     scrub: scrub,
@@ -322,4 +328,7 @@
     attachEmailValidator: attachEmailValidator,
     autoAttach: autoAttach
   };
+
+  if (typeof window !== 'undefined') window.AGTFormValidation = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

@@ -421,6 +421,9 @@
        form to find out which ones they can skip. */
     .rf-f label .opt { font-weight:500; color:var(--muted); letter-spacing:0; }
     textarea.field { min-height:104px; resize:vertical; line-height:1.55; }
+    /* Honeypot. Moved off-screen rather than display:none — some bots skip
+       hidden inputs but fill everything else. A rep never sees or tabs to it. */
+    .hp-field { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
     .field:focus { outline:none; border-color:var(--g5); box-shadow:0 0 0 4px rgba(40,184,40,.14); }
     select.field {
       appearance:none; cursor:pointer; padding-right:38px;
@@ -740,6 +743,11 @@
 
         <div class="rf-actions">
           <p class="rf-note">The customer will be contacted by our call center team.</p>
+          <div class="hp-field" aria-hidden="true">
+            <label for="companyWebsite">Company website</label>
+            <input id="companyWebsite" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
           <button type="submit" id="submitBtn" class="btn-primary rf-submit">Submit referral</button>
         </div>
       </form>
@@ -814,6 +822,9 @@
 </footer>
 
 <script>
+  // Stamped at parse time; the server rejects submissions that arrive faster
+  // than a person could plausibly fill this in.
+  window.__rfRenderedAt = Date.now();
   /* ── Navbar scroll solid ── */
   (function(){
     const nav = document.getElementById('nav');
@@ -939,7 +950,9 @@
       company: byId('company').value,
       preferredDate: byId('preferredDate').value,
       preferredTime: byId('preferredTime').value,
-      notes: byId('notes').value.trim()
+      notes: byId('notes').value.trim(),
+      companyWebsite: byId('companyWebsite').value,
+      renderedAt: window.__rfRenderedAt || 0
     };
 
     var required = [['firstName','First name'],['lastName','Last name'],['phone','Phone'],['email','Email'],
@@ -950,6 +963,14 @@
     }
     if (payload.phone.replace(/\D/g, '').length !== 10) { setStatus('Please enter a valid 10-digit phone number.', false); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payload.email)) { setStatus('Please enter a valid email address.', false); return; }
+
+    // Same disposable-email / US-phone / gibberish rules the other forms run.
+    // Catches a bad lead before we spend a GHL contact and an opportunity on it;
+    // the server repeats these checks, since this one is trivially bypassed.
+    if (window.AGTFormValidation) {
+      var guard = window.AGTFormValidation.scrub({ phone: payload.phone, email: payload.email });
+      if (!guard.ok) { setStatus(guard.reason, false); byId('email').focus(); return; }
+    }
 
     btn.disabled = true; btn.textContent = 'Submitting…'; setStatus('', null);
     try {
@@ -989,6 +1010,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 </script>
+<script src="js/form-validation.js" defer></script>
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBDai9rZOX3X2Ch99XQGPmvuEHgeEAFHMk&libraries=places&callback=__initPlaces" async defer></script>
 </body>
 </html>

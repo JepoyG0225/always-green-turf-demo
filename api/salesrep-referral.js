@@ -13,6 +13,35 @@
 // without writing anything.
 
 const upsertGhlContact = require("./_ghl-contact");
+// The same rules the form runs in the browser. Shared rather than duplicated so
+// the blocklist can't drift between the two, and enforced here because a
+// client-side check is bypassed by POSTing straight at this endpoint.
+const formValidation = require("../js/form-validation.js");
+
+// Spam controls. The form is unlisted and noindexed but the URL is not secret,
+// and this endpoint creates a GHL contact, an opportunity and a Slack alert on
+// every accepted call — so it defends itself rather than trusting the page.
+const MIN_FILL_MS = Number(process.env.REFERRAL_MIN_FILL_MS || 3000);
+const RATE_MAX = Number(process.env.REFERRAL_RATE_MAX || 5);
+const RATE_WINDOW_MS = Number(process.env.REFERRAL_RATE_WINDOW_MS || 10 * 60 * 1000);
+
+// Per-instance only — serverless means several instances, so this throttles a
+// burst rather than enforcing a global quota. That's the right trade here: it
+// blunts a flood without a database round-trip on every legitimate referral.
+const hits = new Map();
+function rateLimited(ip) {
+  if (!ip) return false;
+  const now = Date.now();
+  const recent = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 500) for (const [k, v] of hits) if (!v.some((t) => now - t < RATE_WINDOW_MS)) hits.delete(k);
+  return recent.length > RATE_MAX;
+}
+
+const clientIp = (req) =>
+  String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
+  String(req.headers["x-real-ip"] || "").trim() || "";
 
 const TOKEN = process.env.GHL_API_TOKEN || "";
 const LOC = process.env.GHL_LOCATION_ID || "dpp7zOnwhkHGWhn5lGRd";
@@ -183,6 +212,35 @@ module.exports = async function handler(req, res) {
   const missing = ["firstName", "lastName", "email", "phone", "street", "salesRep", "leadType", "service", "propertyType", "areaSize"]
     .filter((k) => !String(b[k] || "").trim());
   if (missing.length) { res.status(400).json({ error: `Missing required field(s): ${missing.join(", ")}` }); return; }
+
+  // ── Spam controls ────────────────────────────────────────────────
+  // Honeypot: off-screen on the page, so only a bot filling every input reaches
+  // here with it set. Answered with 200 rather than an error — telling a bot
+  // why it failed just teaches it to try again.
+  if (String(b.companyWebsite || "").trim()) {
+    console.log("[salesrep-referral] honeypot tripped", { ip: clientIp(req), email });
+    res.status(200).json({ ok: true, contactId: null });
+    return;
+  }
+
+  // Faster than a person could fill this in.
+  const renderedAt = Number(b.renderedAt || 0);
+  if (renderedAt > 0 && Date.now() - renderedAt < MIN_FILL_MS) {
+    console.log("[salesrep-referral] submitted too fast", { ms: Date.now() - renderedAt, ip: clientIp(req), email });
+    res.status(429).json({ error: "That submitted unusually fast — please try again." });
+    return;
+  }
+
+  if (rateLimited(clientIp(req))) {
+    console.log("[salesrep-referral] rate limited", { ip: clientIp(req) });
+    res.status(429).json({ error: "Too many referrals submitted from here. Please wait a few minutes." });
+    return;
+  }
+
+  // Disposable domains, non-US phones, gibberish — the checks the page runs,
+  // repeated because the page can be skipped entirely.
+  const guard = formValidation.scrub({ phone, email });
+  if (!guard.ok) { res.status(400).json({ error: guard.reason }); return; }
 
   // The rep drives the tag, so an unknown one is a hard error rather than an
   // untagged lead nobody is watching.
