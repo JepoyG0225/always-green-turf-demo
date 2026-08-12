@@ -1,3 +1,11 @@
 wp-media-upload/
 wp-media-upload.zip
 always-green-turf.zip
+
+# Local-only. Both are gitignored, but vercel deploys the working directory
+# rather than the repo — so a full stale copy of the site was being served at
+# /CLEAN_RECOVER/... and /.claude/worktrees/..., competing with the real pages
+# and still carrying copy we've since removed.
+CLEAN_RECOVER/
+.claude/
+node_modules/
