@@ -102,8 +102,24 @@ async function resolveStage() {
   const pipelines = d.pipelines || [];
   const pipeline = pipelines.find((p) => norm(p.name) === norm(PIPELINE_NAME));
   if (!pipeline) throw new Error(`GHL pipeline "${PIPELINE_NAME}" not found (have: ${pipelines.map((p) => p.name).join(", ") || "none"})`);
-  const stage = (pipeline.stages || []).find((s) => norm(s.name) === norm(STAGE_NAME));
+  // Resolved by name so the stage can be rebuilt in GHL without a deploy — but
+  // a *rename* still broke it: "Sales Rep Referral" became "Sales Rep Referral/
+  // Self Gen" and every referral silently stopped reaching the pipeline. Fall
+  // back to a prefix match, and only when exactly one stage matches, so a
+  // cosmetic rename can't take the form down while an ambiguous one still errors
+  // loudly rather than guessing.
+  let stage = (pipeline.stages || []).find((s) => norm(s.name) === norm(STAGE_NAME));
+  let stageMatchedBy = "exact";
+  if (!stage) {
+    const want = norm(STAGE_NAME);
+    const near = (pipeline.stages || []).filter((s) => norm(s.name).startsWith(want));
+    if (near.length === 1) { stage = near[0]; stageMatchedBy = "prefix"; }
+    else if (near.length > 1) {
+      throw new Error(`Stage "${STAGE_NAME}" is ambiguous in "${pipeline.name}" — matches: ${near.map((s) => s.name).join(", ")}. Set GHL_REFERRAL_STAGE to the exact name.`);
+    }
+  }
   if (!stage) throw new Error(`Stage "${STAGE_NAME}" not found in "${pipeline.name}" (have: ${(pipeline.stages || []).map((s) => s.name).join(", ") || "none"})`);
+  if (stageMatchedBy !== "exact") console.log("[salesrep-referral] stage matched by prefix — GHL renamed it", { configured: STAGE_NAME, actual: stage.name });
   pipelineCache = { pipelineId: pipeline.id, pipelineName: pipeline.name, stageId: stage.id, stageName: stage.name };
   return pipelineCache;
 }
@@ -166,6 +182,20 @@ function prettyWhen(dateStr, timeStr) {
   return parts.join(" at ");
 }
 
+// One projection shared by the dry run's success and failure paths. They had
+// drifted: the success path was widened for this audit while the failure path
+// still returned id/email/tags — and since a bad stage name sends every call
+// down the failure path, the widened version was never actually reached.
+const contactSummary = (c) => (c ? {
+  id: c.id,
+  firstName: c.firstName ?? null, lastName: c.lastName ?? null,
+  name: c.contactName ?? c.name ?? null,
+  email: c.email ?? null, phone: c.phone ?? null,
+  source: c.source ?? null, dateAdded: c.dateAdded ?? null,
+  tags: c.tags || [],
+  _rawKeys: Object.keys(c),
+} : null);
+
 module.exports = async function handler(req, res) {
   const dryRun = (req.query && req.query.dryRun === "1");
   if (dryRun) {
@@ -176,13 +206,13 @@ module.exports = async function handler(req, res) {
       const out = { ok: true, dryRun: true, tags: REPS, leadTypes: LEAD_TYPES };
       if (lookup) {
         const c = await upsertGhlContact.findContact({ email: lookup, phone: lookup });
-        out.contact = c ? { id: c.id, email: c.email, phone: c.phone, tags: c.tags } : null;
+        out.contact = contactSummary(c);
       }
       Object.assign(out, await resolveStage());
       res.status(200).json(out);
     } catch (e) {
       let contact = null;
-      if (lookup) { try { const c = await upsertGhlContact.findContact({ email: lookup, phone: lookup }); contact = c ? { id: c.id, email: c.email, tags: c.tags } : null; } catch {} }
+      if (lookup) { try { contact = contactSummary(await upsertGhlContact.findContact({ email: lookup, phone: lookup })); } catch {} }
       res.status(500).json({ ok: false, dryRun: true, error: String(e.message || e), contact });
     }
     return;
