@@ -155,4 +155,99 @@ async function auditJob({ jobNumber, jobId }) {
   };
 }
 
-module.exports = { auditJob, resolveJobByNumber };
+// ── Requests (what a sales rep marks complete) ──────────────────────
+//
+// Read-only. Answers what is actually available at the moment a rep completes
+// their request, which is what a disposition message would be built from:
+// the appointment time, the property city, the client, the assigned rep, and
+// whatever notes were left.
+//
+// Jobber's Request shape varies by API version and the notes/assessment fields
+// are the parts I'm least sure of, so the query degrades from richest to
+// simplest and reports which shape answered plus the raw field names — better
+// to see what Jobber actually returns than to guess and read a null as "empty".
+const REQUEST_QUERIES = [
+  `query($n:Int!){ requests(first:$n){ nodes{ id title requestStatus createdAt updatedAt
+     client{ id name emails{ address } phones{ friendly } }
+     property{ address{ street1 city province postalCode } }
+     assessment{ id startAt endAt assignedUsers(first:3){ nodes{ id name{ full } email{ raw } } } }
+     notes(first:10){ nodes{ ... on RequestNote { id message createdAt } } } } } }`,
+  `query($n:Int!){ requests(first:$n){ nodes{ id title requestStatus createdAt
+     client{ id name emails{ address } phones{ friendly } }
+     property{ address{ street1 city province postalCode } }
+     assessment{ id startAt assignedUsers(first:3){ nodes{ id name{ full } email{ raw } } } }
+     notes(first:10){ nodes{ ... on RequestNote { id message createdAt } } } } } }`,
+  `query($n:Int!){ requests(first:$n){ nodes{ id title requestStatus createdAt
+     client{ id name }
+     property{ address{ street1 city province postalCode } }
+     assessment{ id assignedUsers(first:3){ nodes{ id name{ full } email{ raw } } } } } } }`,
+  `query($n:Int!){ requests(first:$n){ nodes{ id title requestStatus createdAt client{ id name } } } }`,
+];
+
+// What statuses a request can actually hold, straight from the schema. The
+// sample of recent requests showed only unscheduled/overdue/upcoming, which
+// can't tell us whether a "completed" state exists or is simply rare — and the
+// whole trigger depends on knowing which value means done.
+async function requestStatusValues() {
+  const at = await jobber.accessToken();
+  const names = ["RequestStatusTypeEnum", "RequestStatus", "RequestStatusType"];
+  for (const name of names) {
+    try {
+      const d = await jobberGql(at, `query($n:String!){ __type(name:$n){ name enumValues{ name description } } }`, { n: name });
+      if (d.__type && d.__type.enumValues) {
+        return { typeName: d.__type.name, values: d.__type.enumValues.map((v) => v.name) };
+      }
+    } catch (e) { /* try the next spelling */ }
+  }
+  return { typeName: null, values: [], note: "could not introspect the status enum" };
+}
+
+async function auditRequests({ limit = 10, status = "" } = {}) {
+  const trace = [];
+  const at = await jobber.accessToken();
+  const n = Math.max(1, Math.min(Number(limit) || 10, 50));
+
+  let nodes = null, shape = -1;
+  for (const [i, q] of REQUEST_QUERIES.entries()) {
+    try {
+      const d = await jobberGql(at, q, { n });
+      if (d.requests && d.requests.nodes) { nodes = d.requests.nodes; shape = i; break; }
+      trace.push({ step: `request shape ${i}: no nodes` });
+    } catch (e) { trace.push({ step: `request shape ${i} unavailable`, error: String(e.message || e).slice(0, 200) }); }
+  }
+  if (!nodes) return { ok: false, error: "no request query shape worked", trace };
+
+  const wanted = String(status || "").trim().toUpperCase();
+  const rows = nodes
+    .filter((r) => !wanted || String(r.requestStatus || "").toUpperCase() === wanted)
+    .map((r) => {
+      const a = (r.property && r.property.address) || {};
+      const users = ((r.assessment && r.assessment.assignedUsers && r.assessment.assignedUsers.nodes) || []);
+      const notes = ((r.notes && r.notes.nodes) || []).filter(Boolean);
+      return {
+        id: r.id,
+        title: r.title || null,
+        status: r.requestStatus,
+        createdAt: r.createdAt,
+        client: r.client ? r.client.name : null,
+        city: a.city || null,
+        address: [a.street1, a.city, a.province, a.postalCode].filter(Boolean).join(", ") || null,
+        assessmentStartAt: (r.assessment && r.assessment.startAt) || null,
+        rep: users.map((u) => ({ name: u.name && u.name.full, email: u.email && u.email.raw })),
+        noteCount: notes.length,
+        notes: notes.map((x) => ({ createdAt: x.createdAt, message: String(x.message || "").slice(0, 300) })),
+      };
+    });
+
+  return {
+    ok: true,
+    shape,
+    statusesSeen: [...new Set(nodes.map((r) => r.requestStatus))],
+    fieldsReturned: nodes[0] ? Object.keys(nodes[0]) : [],
+    count: rows.length,
+    requests: rows,
+    trace,
+  };
+}
+
+module.exports = { auditJob, resolveJobByNumber, auditRequests, requestStatusValues };

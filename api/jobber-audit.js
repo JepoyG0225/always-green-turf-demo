@@ -8,7 +8,7 @@
 // Guarded by JOBBER_AUDIT_SECRET when that env var is set — pass it as
 // ?secret= or an x-audit-secret header. Set it once this investigation is done,
 // or delete this endpoint; it returns customer names.
-const { auditJob } = require("./_jobber-audit");
+const { auditJob, auditRequests, requestStatusValues } = require("./_jobber-audit");
 
 async function readBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
@@ -25,6 +25,20 @@ module.exports = async function handler(req, res) {
   if (secret) {
     const given = req.headers["x-audit-secret"] || q.secret || body.secret || "";
     if (given !== secret) { res.status(401).json({ error: "unauthorized" }); return; }
+  }
+
+  if (q.statuses === "1") {
+    try { res.status(200).json(await requestStatusValues()); }
+    catch (e) { res.status(500).json({ ok: false, error: String(e.message || e) }); }
+    return;
+  }
+
+  // ?requests=1 inspects sales-rep requests instead of a job — what's on them
+  // when a rep marks one complete, including notes.
+  if (q.requests === "1" || body.requests === true) {
+    try { res.status(200).json(await auditRequests({ limit: q.limit || body.limit, status: q.status || body.status })); }
+    catch (e) { res.status(500).json({ ok: false, error: String(e.message || e) }); }
+    return;
   }
 
   const jobNumber = q.jobNumber || body.jobNumber || "";
