@@ -1313,7 +1313,7 @@ head.appendChild(script);
           </div>
           <div class="hf-grp">
             <label class="hf-lbl" for="hfEmail">Email</label>
-            <input class="hf-inp" id="hfEmail" name="email" type="email" placeholder="john@email.com" />
+            <input class="hf-inp" id="hfEmail" name="email" type="email" placeholder="john@email.com" required />
           </div>
         </div>
         <div class="hf-grp">
@@ -1831,7 +1831,7 @@ head.appendChild(script);
         </div>
         <div class="cf-row">
           <div class="cf-grp"><label class="cf-lbl" for="cfPhone">Phone</label><input class="cf-inp" id="cfPhone" name="phone" type="tel" placeholder="(480) 000-0000" required /></div>
-          <div class="cf-grp"><label class="cf-lbl" for="cfEmail">Email</label><input class="cf-inp" id="cfEmail" name="email" type="email" placeholder="john@email.com" /></div>
+          <div class="cf-grp"><label class="cf-lbl" for="cfEmail">Email</label><input class="cf-inp" id="cfEmail" name="email" type="email" placeholder="john@email.com" required /></div>
         </div>
         <div class="cf-grp">
           <label class="cf-lbl" for="cfService">Service Interested In</label>
@@ -2097,9 +2097,16 @@ head.appendChild(script);
           submitted_at: new Date().toISOString()
         };
 
-        if (!payload.name || !payload.phone) {
-          showStatus(status, 'Please enter your name and phone number.', true);
+        if (!payload.name || !payload.phone || !payload.email) {
+          showStatus(status, 'Please enter your name, phone number, and email.', true);
           return;
+        }
+        // Reject malformed phone / email and disposable addresses, same as the
+        // other pages. Only runs if the shared validator loaded.
+        if (window.AGTFormValidation) {
+          var chk = window.AGTFormValidation.scrub({ phone: payload.phone, email: payload.email });
+          if (!chk.ok) { showStatus(status, chk.reason, true); return; }
+          payload.phone = chk.phone; payload.email = chk.email;
         }
 
         const original = button.innerHTML;
@@ -2306,6 +2313,7 @@ head.appendChild(script);
     });
   })();
 </script>
+  <script src="js/form-validation.js" defer></script>
 </body>
 </html>
 

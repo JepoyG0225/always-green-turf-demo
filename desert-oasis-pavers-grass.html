@@ -1426,7 +1426,7 @@
         </div>
         <div class="qm-grp">
           <label class="qm-lbl" for="qm_email">Email</label>
-          <input class="qm-inp" id="qm_email" type="email" placeholder="john@email.com">
+          <input class="qm-inp" id="qm_email" type="email" placeholder="john@email.com" required>
         </div>
       </div>
       <div class="qm-grp">
@@ -1501,7 +1501,7 @@
       var email=(document.getElementById('qm_email')||{}).value||'';
       var service=(document.getElementById('qm_service')||{}).value||'';
       var message=(document.getElementById('qm_msg')||{}).value||'';
-      if(!fName.trim()||!lName.trim()||!phone.trim()){ alert('Please fill in first name, last name, and phone.'); return; }
+      if(!fName.trim()||!lName.trim()||!phone.trim()||!email.trim()){ alert('Please fill in first name, last name, phone, and email.'); return; }
       var __agt = window.AGTFormValidation;
       if(__agt){
         var __chk = __agt.scrub({phone: phone, email: email});

@@ -1321,7 +1321,7 @@ head.appendChild(script);
         source:'Website Blog Modal Form',
         submitted_at:new Date().toISOString()
       };
-      if(!payload.first_name||!payload.last_name||!payload.phone||!payload.email)return;
+      if(!payload.first_name||!payload.last_name||!payload.phone||!payload.email)return; if(window.AGTFormValidation){var __c=window.AGTFormValidation.scrub({phone:payload.phone,email:payload.email});if(!__c.ok){alert(__c.reason);return;}payload.phone=__c.phone;payload.email=__c.email;}
       var original=submitBtn?submitBtn.innerHTML:'';
       if(submitBtn){submitBtn.disabled=true;submitBtn.innerHTML='Sending...';}
       try{
@@ -1345,5 +1345,6 @@ head.appendChild(script);
 })();
 </script>
 
+  <script src="js/form-validation.js" defer></script>
 </body>
 </html>
