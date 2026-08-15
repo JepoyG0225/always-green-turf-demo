@@ -994,6 +994,7 @@
       updateProgress(100);
       document.querySelector(".form-body").classList.add("hidden");
       byId("successState").style.display = "block";
+      (window.dataLayer = window.dataLayer || []).push({ event: 'form_submit', form_name: 'warranty_claim' });
     }catch(err){
       console.error(err);
       showError(err?.message || "Submission failed. Please try again.");

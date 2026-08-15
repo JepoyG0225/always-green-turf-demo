@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-5BFJC26H');</script>
+  <!-- End Google Tag Manager -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Book Your Free Consultation | Always Green Turf AZ</title>
@@ -96,6 +103,10 @@ head.appendChild(script);
 </head>
 
 <body class="font-pop bg-gray-50 text-gray-900 antialiased">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5BFJC26H"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
 
 <!-- HERO -->
 <section class="hero-photo pb-10 pt-3 sm:pt-5 px-6">
@@ -521,6 +532,7 @@ head.appendChild(script);
         var data = await res.json().catch(function(){ return {}; });
         if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again or call us directly.');
         byId('callInner').classList.add('hidden'); byId('callSuccess').classList.remove('hidden');
+        (window.dataLayer = window.dataLayer || []).push({ event: 'form_submit', form_name: 'request_callback' });
       } catch (err) { showMsg(err.message, false); btn.disabled = false; btn.textContent = t; }
     });
   })();
@@ -631,6 +643,8 @@ head.appendChild(script);
         status.classList.add('hidden');
         var ok = byId('bookSuccess');
         ok.classList.remove('hidden');
+        // GTM conversion — fired only on a confirmed submission.
+        (window.dataLayer = window.dataLayer || []).push({ event: 'form_submit', form_name: 'direct_booking' });
         ok.scrollIntoView({ behavior:'smooth', block:'center' });
         placeData = { street:'', city:'', state:'', zip:'' }; ['addrStreet','addrCity','addrState','addrZip'].forEach(function(id){ byId(id).value=''; });
       } catch (err) { setStatus('Something went wrong sending your request. Please try again.', false); console.error('Webhook error:', err); }

@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-5BFJC26H');</script>
+  <!-- End Google Tag Manager -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sales Rep Referral | Always Green Turf AZ</title>
@@ -481,6 +488,10 @@
   </style>
 </head>
 <body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5BFJC26H"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
 
 <!-- SVG sprites -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -982,6 +993,7 @@
 
       byId('formCard').classList.add('rf-hide');
       byId('successCard').classList.remove('rf-hide');
+      (window.dataLayer = window.dataLayer || []).push({ event: 'form_submit', form_name: 'salesrep_referral' });
       byId('successMsg').textContent = payload.firstName + ' ' + payload.lastName +
         ' was added for ' + payload.salesRep + '. The call center team will reach out.';
       /* The contact is saved either way; say so plainly if the pipeline step
