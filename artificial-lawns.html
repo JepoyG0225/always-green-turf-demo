@@ -1,6 +1,7 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/assets/lead-attribution.js"></script>
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -12,12 +13,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Artificial Lawns Phoenix AZ | Synthetic Turf Installation | Always Green Turf</title>
   <link rel="icon" type="image/png" href="assets/agt-favicon.png">
-  <meta name="description" content="Premium artificial lawn installation across Phoenix metro. UV-resistant, lead-free, USA-made turf engineered for Arizona's climate. 30-year product warranty. Free estimate." />
+  <meta name="description" content="Premium artificial lawn installation across Phoenix metro. UV-resistant, lead-free, USA-made turf engineered for Arizona's climate. limited product warranty. Free estimate." />
   <meta name="keywords" content="artificial lawns Phoenix AZ, synthetic turf installation Arizona, artificial grass Mesa AZ, artificial lawn installer Phoenix, turf installation cost Arizona" />
   <link rel="canonical" href="https://alwaysgreenturf.com/artificial-lawns" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Artificial Lawns Phoenix AZ | Always Green Turf AZ" />
-  <meta property="og:description" content="Premium artificial turf engineered for Arizona's heat. UV-resistant, lead-free, 30-year warranty. Serving Phoenix metro." />
+  <meta property="og:description" content="Premium artificial turf engineered for Arizona's heat. UV-resistant, lead-free, limited warranty. Serving Phoenix metro." />
   <meta property="og:url" content="https://alwaysgreenturf.com/artificial-lawns" />
 
   <script type="application/ld+json">
@@ -389,6 +390,9 @@ script.type = 'text/javascript';
 script.src = "https://t.alwaysgreenturfaz.com/v1/lst/universal-script?ph=988e8306a4dd8bd61c9dfde4fbe0cb3808161ec78274b9cd6ba66da92e61dd5d&tag=!clicked&ref_url=" + encodeURI(document.URL) ;
 head.appendChild(script);
 </script>
+<link rel="stylesheet" href="/assets/veterans-day.css">
+<script defer src="/assets/veterans-day.js"></script>
+<script defer src="/assets/ghl-chat.js"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -592,8 +596,8 @@ head.appendChild(script);
         <div class="feat-icon">
           <svg class="ico" width="24" height="24"><use href="#ico-shield"/></svg>
         </div>
-        <div class="feat-h">Up to 30-Year Product Warranty</div>
-        <p class="feat-p">Our premium turf carries a 15–30 year product warranty. Plus 10 years of labor warranty from our team. That's total protection — on the product and the work — for the long haul.</p>
+        <div class="feat-h">Limited Product Warranty</div>
+        <p class="feat-p">Our premium turf carries a limited product warranty. Plus 10 years of labor warranty from our team. That's total protection — on the product and the work — for the long haul.</p>
       </div>
     </div>
   </div>
@@ -996,7 +1000,7 @@ head.appendChild(script);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))close();});
 
   if(form){
-    var WEBHOOK_URL='https://services.leadconnectorhq.com/hooks/dpp7zOnwhkHGWhn5lGRd/webhook-trigger/8cef90fe-8443-49bf-9b15-4829a138e0ce';
+    var WEBHOOK_URL='/api/site-lead';
     form.addEventListener('submit',async function(e){
       e.preventDefault();
 
@@ -1042,7 +1046,7 @@ head.appendChild(script);
         var res=await fetch(WEBHOOK_URL,{
           method:'POST',
           headers:{'Content-Type':'application/json'},
-          body:JSON.stringify(payload)
+          body:JSON.stringify(Object.assign({}, payload, { attribution: window.agtLeadAttribution ? window.agtLeadAttribution() : {page_url:location.href,landing_url:location.href,referrer:document.referrer} }))
         });
 
         if(!res.ok) throw new Error('Webhook request failed');

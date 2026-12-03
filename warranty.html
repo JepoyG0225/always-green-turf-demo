@@ -511,6 +511,16 @@
 }
 </script>
   <!-- AGT-SCHEMA-END -->
+<script defer src="/assets/ghl-chat.js"></script>
+<style>
+ .agt-policy{max-width:880px;margin:auto;padding:40px 20px 12px}.agt-policy h2{margin-bottom:16px}.policy-section{border-bottom:1px solid #ccd9ce}.policy-section summary,.policy-claim{padding:16px 0;font-weight:700;color:#225731}.policy-section summary{cursor:pointer}.policy-text{line-height:1.65}.policy-text h3{margin:22px 0 8px}.policy-text p,.policy-text ul{margin:0 0 12px}.policy-text ul{padding-left:24px;list-style:disc}.policy-claim{display:inline-block}#file-claim{scroll-margin-top:85px}
+ </style><style>
+ .policy-actions{display:flex;align-items:center;flex-wrap:wrap;gap:20px;margin:24px 0 36px}.policy-actions a{color:#205532;text-decoration:underline}
+ #file-claim,#close-claim{font:inherit;font-weight:700;border:0;cursor:pointer;border-radius:8px;padding:12px 18px}#file-claim{color:white;background:#256137}
+ #claim-dialog{position:fixed;inset:0;margin:auto;width:min(780px,96vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:0;border-radius:16px;background:white}
+ #claim-dialog::backdrop{background:#07180ebf}body:has(#claim-dialog[open]){overflow:hidden}
+ .claim-toolbar{position:sticky;top:0;z-index:2;background:white;display:flex;justify-content:flex-end;padding:8px}#close-claim{background:#edf4ee;color:#205532}
+ </style><link rel="stylesheet" href="/assets/warranty.css">
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -637,25 +647,87 @@
 </div>
 
 <!-- ══ HERO ════════════════════════════════════════════════════════ -->
-<section class="hero">
-  <div class="hero-overlay"></div>
-  <div class="hero-grid"></div>
-  <div class="hero-inner">
-    <div class="hero-tag"><span class="hero-tag-dot"></span> 10-Year Labor · 15–30 Year Product</div>
-    <h1>Warranty
-      <span class="g-line">Claim Center.</span>
-    </h1>
-    <p class="hero-sub">Tell us what's happening and attach a few photos. We respond to every claim within one business day and schedule a site visit at your convenience.</p>
+<section class="hero warranty-hero">
+  <div class="warranty-intro">
+    <div><h1>Warranty &amp;<br>claims</h1>
+      <p class="hero-sub">Review your coverage or file a claim. Submit your written request with photos within three months of discovering the issue.</p>
+      <button type="button" id="file-claim" aria-haspopup="dialog" aria-controls="claim-dialog">Submit a claim</button>
+    </div>
+    <img class="warranty-photo" src="/assets/putting%20greens/putting-00007.jpg" alt="Installed backyard putting green with checkered flags" fetchpriority="high">
   </div>
 </section>
 
 <!-- ══ WARRANTY FORM ═══════════════════════════════════════════════ -->
-<section class="warranty-page">
+<section aria-label="Warranty and terms" class="agt-policy"><a class="policy-section warranty-download" href="/assets/warranty-and-terms.pdf" download="Warranty.pdf"><span>View Warranty (PDF)</span><span class="download-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/></svg></span></a><details class="policy-section"><summary>Terms and Conditions</summary><div class="policy-text">
+<p>These Terms and Conditions, the Design Form executed by Customer, and the Estimate (including the attached Warranty on the rear side) executed by Customer together form the &quot;Contract Documents.&quot; Always Green Synthetic Grass, Inc. d/b/a Always Green Turf, Arizona Registrar of Contractor&#x27;s License No. 328641, operating out of 204 S. Mesa Dr., Mesa, Arizona 85210 (&quot;AGT&quot;) and Customer agree as follows:</p>
+<h3>1. Scope and Performance of Work.</h3>
+<p>Except as otherwise excluded in the Contract Documents, AGT will furnish and transport all necessary labor, materials, tools and equipment necessary to construct, install, perform, and complete the service (the &quot;Work&quot;) described in the Contract Documents, and any amendments thereto. AGT will perform the Work in a good and workmanlike manner and in material conformity with all applicable federal, state, county, and municipal laws, ordinances, rules and regulations.</p>
+<h3>2. Contract Price; Exclusions; Variances.</h3>
+<p>(a) Contract Price. The Contract Price, as defined in the executed Estimate, includes all labor and materials necessary to complete the Work, and all taxes required or assessed by law on the Work.</p>
+<p>(b) Measurements and Variances. Customer understands and agrees that all measurements and quantities listed in the Contract Documents are approximate and that landscaping items (i.e., pavers, turf, existing landscaping) may not be drawn to scale. Variances of up to ten percent (10%) between estimated and actual quantities shall not require adjustment to the Contract Price. For variances exceeding ten percent (10%), either party may request an equitable adjustment to the Contract Price, which shall be calculated using the unit prices established in the original Estimate.</p>
+<p>(c) Change Orders. Any alteration or deviation from the Work described in the Contract Documents resulting in extra costs or changes to the same will only be made and installed upon a signed change order executed by both Customer and AGT.</p>
+<p>(d) Underground Conditions. Although AGT will inspect the surface area where the Work is to be performed, it has not made (and will not make) any independent investigation of the soil conditions under the surface of the property. Neither the Work nor the Contract Price includes payment for any services performed by AGT to remove or overcome unanticipated underground or concealed conditions or obstacles; however, AGT will provide Customer with an estimate for any such additional work before proceeding.</p>
+<p>(e) Permits. Customer is solely responsible for obtaining and paying for any required permits. AGT does not provide permitting services but may, at its discretion, assist Customer with permit-related documentation upon request. AGT shall not be liable for any delays, fines, or penalties resulting from Customer&#x27;s failure to obtain required permits.</p>
+<p>(f) Leftover Materials. Customer acknowledges that leftover materials, including any materials in excess due to vendor packaging or purchase requirements, remain the property of AGT and are not part of the finished Work provided to the Customer.</p>
+<p>(g) Pre-existing Conditions. AGT is not responsible for any pre-existing damage to the property, including but not limited to structural, aesthetic, or functional issues in or near the work area prior to the start of the Work. Customer agrees that any claim of damage allegedly caused by AGT must be supported by photographic or video evidence documenting the condition of the affected area prior to AGT&#x27;s commencement of the Work. In the absence of such documentation, AGT assumes no liability for claimed damage. Customer is encouraged to photograph or video the work area prior to the scheduled installation date.</p>
+<h3>3. Payment; Completion; Warranty Claims.</h3>
+<p>(a) Payment Terms. Payment of the Contract Price is due in full upon Completion of the Work. A 3% processing fee applies to all credit card payments. If Customer is financing the Work, Customer agrees to fully cooperate with the financing company&#x27;s funding process, including but not limited to: (i) executing completion certificates and any other documents required by the financing company; (ii) participating in verification calls to confirm Completion of the Work; (iii) providing any signatures, authorizations, or confirmations required for AGT to receive payment; and (iv) completing all such requirements not later than three (3) business days after Completion of the Work. Customer&#x27;s failure to cooperate with the financing process shall constitute a default under Section 8 of this Agreement, and Customer shall be personally liable for the Contract Price.</p>
+<p>(b) Completion Defined. &quot;Completion&quot; means substantial completion of the Work described in the Estimate, such that the installed product is functional and usable for its intended purpose. Minor punch list items, cosmetic adjustments, or items requiring follow-up do not delay Completion or excuse timely payment.</p>
+<p>(c) Payment Unconditional. Customer&#x27;s obligation to pay upon Completion is not contingent upon Customer&#x27;s satisfaction or acceptance, nor affected by any claimed defects or warranty issues. Issues discovered after Completion are warranty claims governed by Section 5 and the Limited Warranty, and do not constitute grounds for withholding, delaying, or reducing payment.</p>
+<p>(d) Payment Processing. By providing payment information through AGT&#x27;s payment system, Customer authorizes AGT to process final payment upon Completion. If Customer wishes to use a different payment method than the one on file, Customer must notify AGT prior to Completion. AGT will process payment using the new method, and upon successful completion of that transaction, AGT will refund the original charge. Customer acknowledges that both charges may appear temporarily until the refund is processed.</p>
+<p>(e) Interest and Liens. All unpaid balances accrue interest at eighteen percent (18%) per annum beginning fifteen (15) days after payment is due. Failure to pay may result in a lien on Customer&#x27;s property.</p>
+<h3>4. Estimated Time for Performance; Scheduling; Delays.</h3>
+<p>Customer shall cooperate with AGT to schedule the work. While AGT understands challenges to the Customer&#x27;s schedule, installation of the Work must be scheduled no later than thirty (30) days after execution of the Estimate. Once work begins, AGT anticipates installation will take no more than seven (7) days, unless specified otherwise on the Estimate. AGT agrees to use commercially reasonable efforts to diligently complete the Work; provided, however, any time for performance shall be tolled and AGT shall not be liable for any failure or delay in the start time or completion of the Work caused by: (i) the act or neglect of Customer; (ii) rainfall or other inclement weather; (iii) delay in material availability; (iv) change order requested by Customer; or (v) force majeure events as described in Section 15.</p>
+<h3>5. Warranties.</h3>
+<p>AGT&#x27;s warranty on work provided and materials supplied is stated in full in the Limited Warranty attached to the Estimate and incorporated herein. Copies are also available on AGT&#x27;s website. EXCEPT AS EXPRESSLY SET FORTH IN THE LIMITED WARRANTY, AGT DISCLAIMS ALL OTHER REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WITHOUT LIMITATION ANY WARRANTIES REGARDING QUALITY, SUITABILITY, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.</p>
+<h3>6. Matching Materials.</h3>
+<p>While AGT may exhaust all its resources to ensure that it matches materials to the existing ones as closely as possible, Customer acknowledges and understands that new materials may not be 100% the same as the old and/or existing materials, due to different manufacturers and time of production. Accordingly, Customer waives any and all claims with respect to the matching materials.</p>
+<h3>7. HOA Approval.</h3>
+<p>Customer is advised that the affairs of the community where the Customer&#x27;s property is located may be governed by a homeowner&#x27;s association and/or an architectural control committee (collectively, the &quot;HOA&quot;), which may have the authority to approve, disapprove or modify the landscape design and to assure compliance with any applicable Subdivision Conditions, Covenants or Restrictions (&quot;CC&amp;Rs&quot;). It is the sole responsibility of the customer to assure that the landscape design is properly submitted to, and timely approved by the HOA, that the landscape design conforms with the subdivision&#x27;s CC&amp;Rs, and that all necessary HOA approvals of the work are properly obtained. AGT shall not be a party to any dispute between the HOA and Customer and Customer shall indemnify, defend, protect, and hold AGT harmless for, from and against any claims, damages, awards, controversies, actions or proceedings arising out of or relating to any dispute involving the HOA (or any other person) relating to the Customer&#x27;s alleged failure to timely satisfy the HOA approval process.</p>
+<h3>8. Customer&#x27;s Default.</h3>
+<p>(a) Events of Default. Customer shall be in default if Customer fails to make any payment when due or fails to timely perform any other term or condition hereof, including failing to cooperate to schedule the Work within thirty (30) days from execution of the Estimate.</p>
+<p>(b) Notice and Cure. Upon default, AGT may deliver to Customer a written notice detailing the failure. Customer shall have three (3) business days from the date such notice is given to remedy the default. AGT may cease Work (and all time periods for performance shall be tolled) during the cure period.</p>
+<p>(c) Remedies. If Customer has not cured the default within the cure period, AGT shall have the right to terminate this Agreement, retain all amounts paid to or for the benefit of AGT, and assert any other legal or equitable rights or remedies available.</p>
+<h3>9. Limitation of Damages.</h3>
+<p>AGT&#x27;s liability for any claims or damages relating to the Work shall be limited to AGT&#x27;s refund of the portion of the Contract Price actually paid by the Customer. IN NO EVENT SHALL AGT OR CUSTOMER BE LIABLE TO EACH OTHER OR TO ANY THIRD PARTY FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL OR CONSEQUENTIAL DAMAGES, EXEMPLARY DAMAGES, LOST PROFITS OR DATA LOSS, WHETHER FORESEEABLE OR NOT. THIS LIMITATION APPLIES IRRESPECTIVE OF THE CLAIM OR CAUSE OF ACTION AND SHALL SURVIVE A FUNDAMENTAL BREACH. AGT and Customer mutually waive claims against each other for consequential damages arising out of the performance or breach of the Contract Documents.</p>
+<h3>10. Right to Repair.</h3>
+<p>AGT expressly reserves all rights to notice and an opportunity to repair any alleged defect(s) to the Work, as set forth in A.R.S. §12-1363 et seq. As an absolute prerequisite to Customer commencing any claim against AGT with respect to any alleged construction defect or deficiencies, Customer must first provide AGT with timely notice and an opportunity to repair in accordance with A.R.S. §12-1363.</p>
+<h3>11. Attorney&#x27;s Fees and Costs.</h3>
+<p>If any legal action, arbitration, or other proceeding is brought for interpretation or enforcement of this Agreement, or because of any dispute arising out of or related to this Agreement, the successful or prevailing party shall be entitled to recover their attorney&#x27;s fees and costs incurred. This provision shall survive termination of this Agreement.</p>
+<h3>12. Binding Arbitration.</h3>
+<p>All disputes between Customer and AGT are subject to binding arbitration conducted by the American Arbitration Association in Maricopa County, Arizona, unless an alternative location is agreed upon in writing. The arbitrator must follow Arizona law, including statutes of limitations, but strict conformity with rules of evidence is not required, except that the arbitrator shall apply applicable law relating to privilege and work product. AGT and Customer agree to share equally in the arbitrator&#x27;s fees and costs.</p>
+<h3>13. Governing Law; Waiver of Jury Trial.</h3>
+<p>This Agreement shall be governed by and construed in accordance with the laws of the State of Arizona. BY AGREEING TO RESOLVE ALL DISPUTES THROUGH BINDING ARBITRATION, AGT AND CUSTOMER AGREE TO GIVE UP THE RIGHT TO HAVE DISPUTES, CLAIMS, AND/OR DEFENSES DECIDED BY A JUDGE OR JURY. ALL DISPUTES SHALL BE DECIDED BY THE ARBITRATOR.</p>
+<h3>14. Integration Clause.</h3>
+<p>This Agreement, the executed Estimate (including the attached Warranty), the Executed Design Form, and any executed amendments constitute the entire agreement of the parties. In the event of ambiguity or conflict between these terms and documents referred to herein, the terms of this Agreement will govern. This Agreement may only be amended by a writing executed by all parties.</p>
+<h3>15. Force Majeure.</h3>
+<p>AGT will not be liable for any delays or failures in performance resulting from acts beyond its reasonable control including, without limitation, fire, earthquake, extreme weather conditions, flooding, labor dispute, strike, acts of war or terrorism, act of God, governmental order or regulation, or other contingencies unforeseen by AGT. In such event, AGT agrees to make a good faith effort to perform its obligations.</p>
+<h3>16. Existing Defects.</h3>
+<p>AGT is not responsible for any existing structural defects, major settlement, or code violations. AGT is not responsible for any drainage caused by moisture and/or humidity. AGT is not required to repair, re-grade, install any hard base, decorate, redecorate, or restore, unless specified and charged for under this Agreement.</p>
+<h3>17. Latent Defects.</h3>
+<p>Any latent defects discovered during installation will only be corrected at Customer&#x27;s expense. Upon discovery of latent defects, AGT may: (a) suspend performance pending Customer&#x27;s written decision on how to proceed; and/or (b) for non-financed projects, demand payment for all work completed to date. For financed projects, AGT may suspend performance and the parties shall negotiate in good faith regarding additional work required. Customer&#x27;s refusal to authorize and pay for necessary remediation shall entitle AGT to terminate this Agreement and receive payment for work completed.</p>
+<h3>18. Taxes.</h3>
+<p>Customer is responsible for all applicable federal, state, and local taxes levied on the transaction. No tax exemptions will be recognized unless a valid tax exemption certificate is provided.</p>
+<h3>19. Marketing and Photography.</h3>
+<p>Customer grants AGT permission to photograph the completed Work and to use such photographs for marketing, advertising, promotional materials, website content, social media, and portfolio purposes without compensation to Customer or further approval. If Customer does not wish to have their property photographed or used for marketing purposes, Customer must notify AGT in writing prior to commencement of the Work.</p>
+<h3>20. Acceptance of Contract Terms.</h3>
+<p>Customer&#x27;s acceptance of this Agreement may be evidenced by: (a) Customer&#x27;s signature on the Estimate, Design Form, or these Terms and Conditions; (b) Customer&#x27;s payment of any deposit or portion of the Contract Price; (c) Customer&#x27;s scheduling of the Work; or (d) Customer&#x27;s permitting AGT to commence the Work. If any Contract Document is not signed due to administrative oversight but Customer has otherwise accepted through conduct described above, the unsigned document(s) shall remain binding. Customer acknowledges that by allowing AGT to begin the Work, Customer accepts all terms and conditions contained in the Contract Documents.</p>
+<h3>21. Suspension or Termination by AGT.</h3>
+<p>AGT may suspend or terminate this Agreement if Customer: (a) creates or permits unsafe working conditions; (b) verbally or physically threatens, harasses, or abuses AGT&#x27;s employees or subcontractors; (c) unreasonably interferes with the Work; (d) fails to provide reasonable access to the work area; or (e) otherwise materially breaches this Agreement. Upon termination, AGT shall be entitled to retain all deposits and payments for materials ordered and work completed, and Customer shall remain liable for any unpaid balance for such materials and work.</p>
+<h3>22. Deposits and Cancellation.</h3>
+<p>Deposits are non-refundable after expiration of the three (3) business day cancellation period. Deposits secure scheduling and are applied toward procurement of materials. Customer acknowledges that AGT reserves scheduling capacity and may decline other work in reliance on Customer&#x27;s commitment.</p>
+<h3>23. NOTICE TO BUYER/CUSTOMER: (i) Do not sign this Agreement if any spaces intended for agreed terms are left blank; (ii) You are entitled to a copy of this Agreement at the time you sign it; (iii) You may pay off the full unpaid balance at any time and receive a full rebate of unearned finance and insurance charges; (iv) YOU MAY CANCEL THIS AGREEMENT ANY TIME PRIOR TO MIDNIGHT OF THE THIRD BUSINESS DAY AFTER EXECUTION (SEE ATTACHED NOTICE OF CANCELLATION); (v) It shall not be legal for the seller to enter your premises unlawfully or commit any breach of the peace to repossess goods purchased under this Agreement.</h3>
+<p>To cancel, Customer must execute and return the &quot;Notice of Cancellation&quot; form before the deadline. Copies are available on AGT&#x27;s website.</p>
+<h3>24. Registrar of Contractors.</h3>
+<p>Customer has the right to file a written complaint with the Arizona Registrar of Contractors (&quot;ROC&quot;) for an alleged violation of A.R.S. §32-1154(A) within the applicable time period set forth in A.R.S. §32-1155(A). Contact ROC at (602) 542-1525 or https://roc.az.gov.</p>
+</div></details></section>
+<dialog class="warranty-page" id="claim-dialog" aria-labelledby="claim-title">
+  <div class="claim-toolbar"><button id="close-claim" type="button" aria-label="Close claim form">Close ×</button></div>
   <div class="wrap-form">
     <div class="card">
       <div class="form-header">
-        <h2>Submit a Warranty Claim<span class="form-badge">Fast Response</span></h2>
-        <p>File a claim for your installed artificial turf or pavers.</p>
+        <h2 id="claim-title">Submit a Warranty Claim</h2>
+        <p>Describe the issue and attach photos of the affected area.</p>
       </div>
 
       <form id="claimForm" novalidate>
@@ -744,7 +816,24 @@
       </div>
     </div>
   </div>
-</section>
+</dialog>
+<script>
+(() => {
+  const dialog = document.getElementById('claim-dialog');
+  const trigger = document.getElementById('file-claim');
+  function openClaim() {
+    if (!dialog.open) dialog.showModal();
+  }
+  trigger.addEventListener('click', openClaim);
+  document.getElementById('close-claim').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => trigger.focus());
+  document.querySelectorAll('a[href="#file-claim"]').forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    openClaim();
+  }));
+  if (location.hash === '#file-claim') openClaim();
+})();
+</script>
 
 <!-- ══ FOOTER ══════════════════════════════════════════════════════ -->
 <footer>

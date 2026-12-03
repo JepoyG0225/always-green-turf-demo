@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="/assets/lead-attribution.js"></script>
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -1126,6 +1127,9 @@ script.type = 'text/javascript';
 script.src = "https://t.alwaysgreenturfaz.com/v1/lst/universal-script?ph=988e8306a4dd8bd61c9dfde4fbe0cb3808161ec78274b9cd6ba66da92e61dd5d&tag=!clicked&ref_url=" + encodeURI(document.URL) ;
 head.appendChild(script);
 </script>
+<link rel="stylesheet" href="/assets/veterans-day.css">
+<script defer src="/assets/veterans-day.js"></script>
+<script defer src="/assets/ghl-chat.js"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -1363,7 +1367,7 @@ head.appendChild(script);
       <div class="about-body">
         <p>Stop paying Arizona's brutal water bills. Stop fighting dead patches, maintenance schedules, and a lawn that looks worse every summer. We install premium artificial turf across the Valley — and most jobs wrap up in a single day.</p>
         <p>Get the look of freshly manicured grass without the use of gardeners or maintenance. Authentic and lush, our synthetic grass products are designed to be pet- and family-friendly, safe for the planet, and offer a realistic feel.</p>
-        <p>We offer a 10-year labor warranty and 15- to 30-year coverage on turf products. We stand behind our work and guarantee your complete satisfaction, making us the best synthetic grass and turf provider in Arizona.</p>
+        <p>Warranty coverage varies by product and is subject to the written warranty terms and exclusions. We stand behind our work and guarantee your complete satisfaction, making us the best synthetic grass and turf provider in Arizona.</p>
       </div>
       <a href="#contact" class="about-btn about-btn-desktop">
         Get Design Consultation
@@ -1635,7 +1639,7 @@ head.appendChild(script);
             <div class="why-pt-ico"><svg class="ico" width="20" height="20"><use href="#ico-leaf"/></svg></div>
             <div>
               <div class="why-pt-h">Realistic Look &amp; Feeling</div>
-              <p class="why-pt-p">Our turf looks so real, neighbors stop and ask. Natural color blend, soft blade texture, and seamless edges — installed so clean you can't find the seam.</p>
+              <p class="why-pt-p">Our turf combines a natural color blend and soft blade texture with carefully finished edges for a clean, professional appearance.</p>
             </div>
           </li>
           <li class="why-pt">
@@ -2064,7 +2068,7 @@ head.appendChild(script);
   });
   /* Lead form submissions */
   (function(){
-    const WEBHOOK_URL = 'https://services.leadconnectorhq.com/hooks/dpp7zOnwhkHGWhn5lGRd/webhook-trigger/8cef90fe-8443-49bf-9b15-4829a138e0ce';
+    const WEBHOOK_URL = '/api/site-lead';
 
     function field(form, name) {
       const el = form.querySelector('[name="' + name + '"]');
@@ -2118,7 +2122,7 @@ head.appendChild(script);
           const res = await fetch(WEBHOOK_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
+            body: JSON.stringify(Object.assign({}, payload, { attribution: window.agtLeadAttribution ? window.agtLeadAttribution() : {page_url:location.href,landing_url:location.href,referrer:document.referrer} })),
             mode: 'cors'
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);

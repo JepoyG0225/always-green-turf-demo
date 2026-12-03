@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/assets/lead-attribution.js"></script>
         <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -551,7 +552,7 @@
       "makesOffer": [
         { "@type": "Offer", "name": "$0 Down · 12 Months No Interest Financing" },
         { "@type": "Offer", "name": "10-year labor warranty" },
-        { "@type": "Offer", "name": "15–30 year product warranty" },
+        { "@type": "Offer", "name": "limited product warranty" },
         { "@type": "Offer", "name": "Same-day on-site quote" }
       ]
     },
@@ -564,7 +565,7 @@
       "url": "https://alwaysgreenturfaz.com/artificial-lawns",
       "provider": { "@id": "https://alwaysgreenturfaz.com/#business" },
       "areaServed": "Arizona",
-      "description": "Premium artificial lawn installation across Phoenix metro. UV-resistant, USA-made turf engineered for Arizona's climate. 30-year product warranty.",
+      "description": "Premium artificial lawn installation across Phoenix metro. UV-resistant, USA-made turf engineered for Arizona's climate. limited product warranty.",
       "offers": {
         "@type": "Offer",
         "priceCurrency": "USD",
@@ -667,7 +668,7 @@
           "name": "What warranty do you offer on artificial turf?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "We back every installation with a 10-year labor warranty plus the manufacturer's product warranty — typically 15–30 years on premium turf. As an STC-certified installer, all installs meet the industry's highest standards, a requirement for many manufacturer warranties to remain valid."
+            "text": "We back every installation with a 10-year labor warranty plus the manufacturer's product warranty . Coverage varies by product and is subject to the written warranty terms and exclusions. As an STC-certified installer, all installs meet the industry's highest standards, a requirement for many manufacturer warranties to remain valid."
           }
         }
       ]
@@ -707,6 +708,9 @@
     head.appendChild(script);
   </script>
   <!-- AGT-TRACKING-END -->
+<link rel="stylesheet" href="/assets/veterans-day.css">
+<script defer src="/assets/veterans-day.js"></script>
+<script defer src="/assets/ghl-chat.js"></script>
 </head>
 <body>
         <!-- Google Tag Manager (noscript) -->
@@ -1303,7 +1307,7 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))close();});
 
   if(form){
-    var WEBHOOK_URL='https://services.leadconnectorhq.com/hooks/dpp7zOnwhkHGWhn5lGRd/webhook-trigger/8cef90fe-8443-49bf-9b15-4829a138e0ce';
+    var WEBHOOK_URL='/api/site-lead';
     form.addEventListener('submit',async function(e){
       e.preventDefault();
       var fName=(document.getElementById('qm_fname')||{}).value||'';
@@ -1327,7 +1331,7 @@
         form.hidden=true;
         if(sending) sending.hidden=false;
         var payload={firstName:fName,lastName:lName,name:(fName+' '+lName).trim(),phone:phone,email:email,service:service,message:message,source:'alwaysgreenturfaz.com'};
-        var res=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        var res=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({}, payload, { attribution: window.agtLeadAttribution ? window.agtLeadAttribution() : {page_url:location.href,landing_url:location.href,referrer:document.referrer} }))});
         if(!res.ok) throw new Error('Webhook request failed');
         if(sending) sending.hidden=true;
         succ.hidden=false;

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/assets/lead-attribution.js"></script>
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -48,7 +49,7 @@
           { "@type": "HowToStep", "position": 1, "name": "Demo Old Yard", "text": "Remove existing vegetation and grade the site, safely exposing underground irrigation and electrical infrastructure." },
           { "@type": "HowToStep", "position": 2, "name": "Add Sub Base", "text": "Spread and compact 2\"–3\" of crushed decomposed granite to create a firm, level, well-draining foundation." },
           { "@type": "HowToStep", "position": 3, "name": "Roll Out the New Turf", "text": "Allow synthetic grass to expand in sunlight, then position with attention to blade direction and stitch patterns." },
-          { "@type": "HowToStep", "position": 4, "name": "Custom Fitting", "text": "Precision-cut edges to fit any perimeter, shape, or pattern with invisible seams." },
+          { "@type": "HowToStep", "position": 4, "name": "Custom Fitting", "text": "Precision-cut edges and carefully aligned joins to fit your yard's perimeter, shape, and pattern." },
           { "@type": "HowToStep", "position": 5, "name": "Tuck and Secure", "text": "Secure turf perimeter with non-galvanized nails every six inches and tuck edges for a clean finish." },
           { "@type": "HowToStep", "position": 6, "name": "Install the Infill", "text": "Distribute infill evenly using a power brush to hold blades upright and anchor turf to the sub-base." },
           { "@type": "HowToStep", "position": 7, "name": "Final Grooming", "text": "Power-brush turf to perfect blade positioning, rinse away dust, and complete a final quality inspection." }
@@ -405,6 +406,9 @@ script.type = 'text/javascript';
 script.src = "https://t.alwaysgreenturfaz.com/v1/lst/universal-script?ph=988e8306a4dd8bd61c9dfde4fbe0cb3808161ec78274b9cd6ba66da92e61dd5d&tag=!clicked&ref_url=" + encodeURI(document.URL) ;
 head.appendChild(script);
 </script>
+<link rel="stylesheet" href="/assets/veterans-day.css">
+<script defer src="/assets/veterans-day.js"></script>
+<script defer src="/assets/ghl-chat.js"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -652,7 +656,7 @@ head.appendChild(script);
             <div class="pc-ghost">03</div>
             <div class="pc-badge"><span class="pc-badge-num">3</span><span class="pc-badge-txt">Phase 3</span></div>
             <h3 class="pc-h">Phase 3: Turf Layout &amp; Relaxation</h3>
-            <p class="pc-p">Your premium synthetic grass is rolled out and allowed to expand naturally in the Arizona sun for 30–60 minutes. This critical step relaxes the fibers and ensures the turf lays perfectly flat. We position it with careful attention to blade direction and stitch patterns for a seamless, natural appearance.</p>
+            <p class="pc-p">Your premium synthetic grass is rolled out and allowed to expand naturally in the Arizona sun for 30–60 minutes. This critical step relaxes the fibers and ensures the turf lays perfectly flat. We position it with careful attention to blade direction and stitch patterns for a consistent, natural appearance.</p>
           </div>
           <div class="pc-right"><img src="phase3.webp" alt="Phase 3 — Rolling out the new turf" loading="lazy"></div>
         </div>
@@ -664,8 +668,8 @@ head.appendChild(script);
           <div class="pc-left">
             <div class="pc-ghost">04</div>
             <div class="pc-badge"><span class="pc-badge-num">4</span><span class="pc-badge-txt">Phase 4</span></div>
-            <h3 class="pc-h">Phase 4: Precision Cutting &amp; Invisible Seams</h3>
-            <p class="pc-p">Our installers precision-cut the turf to fit your exact yard shape — any perimeter, curve, or pattern. We intentionally overcut edges by one inch along borders to allow for clean tucking. Where multiple turf sections meet, we create tight, invisible seams that disappear completely once installation is complete.</p>
+            <h3 class="pc-h">Phase 4: Precision Cutting &amp; Secure Seaming</h3>
+            <p class="pc-p">Our installers precision-cut the turf to fit your exact yard shape — any perimeter, curve, or pattern. We intentionally overcut edges by one inch along borders to allow for clean tucking. Where multiple turf sections meet, we carefully align and secure each join for a clean, professional finish.</p>
           </div>
           <div class="pc-right"><img src="phase4.webp" alt="Phase 4 — Custom fitting and seaming" loading="lazy"></div>
         </div>
@@ -1331,7 +1335,7 @@ head.appendChild(script);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))close();});
 
   if(form){
-    var WEBHOOK_URL='https://services.leadconnectorhq.com/hooks/dpp7zOnwhkHGWhn5lGRd/webhook-trigger/8cef90fe-8443-49bf-9b15-4829a138e0ce';
+    var WEBHOOK_URL='/api/site-lead';
     form.addEventListener('submit',async function(e){
       e.preventDefault();
       var fName=(document.getElementById('qm_fname')||{}).value||'';
@@ -1352,7 +1356,7 @@ head.appendChild(script);
       try{
         if(submitBtn){ submitBtn.disabled=true; submitBtn.innerHTML='Sending...'; }
         var payload={firstName:fName,lastName:lName,name:(fName+' '+lName).trim(),phone:phone,email:email,service:service,message:message,source:'alwaysgreenturfaz.com'};
-        var res=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        var res=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({}, payload, { attribution: window.agtLeadAttribution ? window.agtLeadAttribution() : {page_url:location.href,landing_url:location.href,referrer:document.referrer} }))});
         if(!res.ok) throw new Error('Webhook request failed');
         form.hidden=true;
         succ.hidden=false;

@@ -55,6 +55,7 @@
       .slider-track{ gap:10px; }
       .sl-arr{ width:38px; height:38px; }
     }
+  .job-count {display:grid; place-items:center; border-radius:18px; border:2px solid white; background:#225832; color:white; font:700 13px/1 Arial,sans-serif; box-shadow:0 1px 5px #0006;}
   </style>
 <script>
 var head = document.head;
@@ -88,10 +89,62 @@ head.appendChild(script);
       popupAnchor: [0, -20]
     });
 
-    points.forEach(p => {
-      const m = L.marker([p.lat, p.lon], { icon: pinIcon }).addTo(map);
-      m.bindTooltip(p.name, {direction: 'top', offset: [0, -18], opacity: 0.95, className: 'pin-tooltip'});
-    });
+    // Public snapshot: city totals and city centres only, updated November 5, 2026.
+    const completedJobs = {
+  "Anthem": 8,
+  "Apache Junction": 36,
+  "Avondale": 41,
+  "Buckeye": 65,
+  "Casa Grande": 27,
+  "Cave Creek": 13,
+  "Chandler": 106,
+  "Citrus Park": 1,
+  "Coolidge": 5,
+  "El Mirage": 11,
+  "Florence": 29,
+  "Fountain Hills": 8,
+  "Gilbert": 141,
+  "Glendale": 104,
+  "Gold Canyon": 15,
+  "Goodyear": 54,
+  "Guadalupe": 1,
+  "Laveen Village": 18,
+  "Litchfield Park": 22,
+  "Maricopa": 64,
+  "Mesa": 280,
+  "New River": 3,
+  "Paradise Valley": 3,
+  "Payson": 3,
+  "Peoria": 85,
+  "Phoenix": 324,
+  "Queen Creek": 50,
+  "Roosevelt": 1,
+  "San Tan Valley": 79,
+  "Scottsdale": 91,
+  "Show Low": 1,
+  "Star Valley": 1,
+  "Sun City": 21,
+  "Sun City West": 10,
+  "Sun Lakes": 12,
+  "Surprise": 77,
+  "Tempe": 39,
+  "Tolleson": 15,
+  "Tonopah": 1,
+  "Waddell": 12,
+  "Wittmann": 2,
+  "Yuma": 1
+};
+    const otherCities = [{"name": "Gold Canyon", "lat": 33.36, "lon": -111.44}, {"name": "Florence", "lat": 33.03, "lon": -111.39}, {"name": "Casa Grande", "lat": 32.88, "lon": -111.76}, {"name": "Sun Lakes", "lat": 33.21, "lon": -111.88}, {"name": "Waddell", "lat": 33.61, "lon": -112.46}, {"name": "Coolidge", "lat": 32.98, "lon": -111.52}, {"name": "Payson", "lat": 34.23, "lon": -111.33}, {"name": "New River", "lat": 33.92, "lon": -112.14}, {"name": "Wittmann", "lat": 33.78, "lon": -112.53}, {"name": "Show Low", "lat": 34.25, "lon": -110.03}, {"name": "Star Valley", "lat": 34.25, "lon": -111.26}, {"name": "Roosevelt", "lat": 33.67, "lon": -111.13}, {"name": "Yuma", "lat": 32.69, "lon": -114.62}, {"name": "Citrus Park", "lat": 33.53, "lon": -112.44}, {"name": "Tonopah", "lat": 33.49, "lon": -112.94}];
+    for (const point of [...points, ...otherCities]) {
+      const count = completedJobs[point.name] || 0;
+      const label = count ? point.name + ' · ' + count + ' completed ' + (count === 1 ? 'job' : 'jobs') : point.name + ' · Service area';
+      const icon = count ? L.divIcon({
+        className: 'job-count', html: String(count), iconSize: [36, 28], iconAnchor: [18, 14]
+      }) : pinIcon;
+      const marker = L.marker([point.lat, point.lon], {icon, title:label, alt:label}).addTo(map);
+      marker.bindTooltip(label, {direction:'top', offset:[0,-12]});
+      marker.bindPopup(label);
+    }
 
     const bounds = L.latLngBounds(points.map(p => [p.lat, p.lon]));
     map.fitBounds(bounds.pad(0.25));

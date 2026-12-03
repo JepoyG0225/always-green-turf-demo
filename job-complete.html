@@ -121,7 +121,7 @@ head.appendChild(script);
         <div class="success" id="successPanel" role="status" aria-live="polite">
           <div class="check-wrap"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <h3>Submitted successfully</h3>
-          <p>Your photos were uploaded and the report was sent to the team.</p>
+          <p>Your selected photos and videos were uploaded and the report was sent to the team.</p>
         </div>
 
         <form id="completionForm" novalidate>
@@ -156,6 +156,14 @@ head.appendChild(script);
             <div class="upload-req" id="uploadReq">Please add at least 5 completed-project photos.</div>
           </div>
 
+          <div class="upload" style="margin-top:18px;">
+            <label for="completedVideos">Before and after videos <span class="badge">optional</span></label>
+            <p class="upload-sub">MP4, MOV or WebM. Up to 5 videos, 250 MB each.</p>
+            <input id="completedVideos" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" multiple disabled />
+            <div id="videoList" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;"></div>
+            <div id="videoSecurity"></div>
+            <p id="videoStatus" role="status" aria-live="polite">Checking video upload availability…</p>
+          </div>
           <button id="submitBtn" type="submit">Submit Report</button>
           <div class="error" id="formError"></div>
         </form>
@@ -163,6 +171,7 @@ head.appendChild(script);
     </div>
   </div>
 
+  <script src="/assets/job-videos.js"></script>
   <script>
     const IMGBB_API = "https://api.imgbb.com/1/upload";
     const IMGBB_KEY = "be83b438f78343a568f2b994323c9bb6";
@@ -216,17 +225,31 @@ head.appendChild(script);
       return (data && data.data && (data.data.display_url || data.data.url)) || "";
     }
 
-    function setProcessing(on) { submitBtn.disabled = on; overlay.classList.toggle("show", on); }
+    const photoCache = new Map();
+    function setProcessing(on) {
+      submitBtn.disabled = on;
+      formEl.querySelectorAll('input').forEach(el => {
+        if (on) { el.dataset.wasDisabled = String(el.disabled); el.disabled = true; }
+        else el.disabled = el.dataset.wasDisabled === 'true';
+      });
+      submitBtn.textContent = on ? 'Uploading — keep this page open…' : 'Submit Report';
+    }
 
     formEl.addEventListener("submit", async (e) => {
       e.preventDefault();
       formError.style.display = "none";
+      if (!formEl.reportValidity()) return;
       const files = Array.from(fileInput.files || []);
       if (files.length < 5) { uploadReq.classList.add("show"); uploadReq.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
       try {
+        if (files.some(f => !f.type.startsWith('image/') || f.size > 15 * 1048576)) throw new Error('Each photo must be an image no larger than 15 MB.');
         setProcessing(true);
+        const completedVideos = await window.jobVideoUpload($("#jobName").value.trim(), $("#endDate").value);
         const completedUrls = [];
-        for (const f of files) completedUrls.push(await uploadToImgbb(f));
+        for (const f of files) {
+          if (!photoCache.has(f)) photoCache.set(f, await uploadToImgbb(f));
+          completedUrls.push(photoCache.get(f));
+        }
 
         const payload = {
           crew_name: $("#crewName").value.trim(),
@@ -236,10 +259,13 @@ head.appendChild(script);
           leftover_materials_amount: $("#materialsAmount").value.trim(),
           leftover_empty_pallets_on_site: $("#emptyPallets").value || "0",
           completed_photo_urls: completedUrls,
+          completed_videos: completedVideos,
           meta: { completed_photo_count: completedUrls.length, submitted_at_iso: new Date().toISOString() },
         };
         const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         if (!res.ok) { const t = await res.text(); throw new Error(`Submit failed (${res.status}): ${t.slice(0, 200)}`); }
+        const result = await res.json();
+        if (!result.ok || result.skipped) throw new Error('The workflow is paused. Your report has not been sent.');
 
         formEl.style.display = "none"; overlay.classList.remove("show"); successPanel.classList.add("show");
         successPanel.scrollIntoView({ behavior: "smooth", block: "center" });

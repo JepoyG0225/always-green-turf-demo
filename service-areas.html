@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/assets/lead-attribution.js"></script>
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -316,6 +317,7 @@
       overflow:hidden;
       box-shadow:-8px 0 40px rgba(0,0,0,.35);
     }
+    .jobs-map-caption {position:absolute;bottom:22px;left:12px;z-index:2;padding:7px 12px;background:white;color:#18452b;font:500 12px/1.45 Poppins,sans-serif;border-radius:8px;pointer-events:none;}
     .hero-map iframe {
       width:100%; height:100%;
       border:0; display:block;
@@ -707,6 +709,9 @@ script.type = 'text/javascript';
 script.src = "https://t.alwaysgreenturfaz.com/v1/lst/universal-script?ph=988e8306a4dd8bd61c9dfde4fbe0cb3808161ec78274b9cd6ba66da92e61dd5d&tag=!clicked&ref_url=" + encodeURI(document.URL) ;
 head.appendChild(script);
 </script>
+<link rel="stylesheet" href="/assets/veterans-day.css">
+<script defer src="/assets/veterans-day.js"></script>
+<script defer src="/assets/ghl-chat.js"></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -825,12 +830,13 @@ head.appendChild(script);
   <div class="hero-map">
     <div class="hero-map-inner">
       <iframe
-        title="Always Green Turf Arizona Service Areas — Interactive Map"
+        title="Completed turf jobs by city and Arizona service areas"
         src="service-areas-map.html"
         loading="lazy"
         referrerpolicy="no-referrer-when-downgrade"
-        aria-label="Interactive map showing all Always Green Turf service areas across Phoenix Metro, Arizona">
+        aria-label="Completed turf jobs by city and Arizona service areas">
       </iframe>
+      <div class="jobs-map-caption"><strong>Completed jobs by city</strong><br>Select a marker to see local projects.</div>
     </div>
   </div>
 </div>
@@ -1563,7 +1569,7 @@ head.appendChild(script);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))close();});
 
   if(form){
-    var WEBHOOK_URL='https://services.leadconnectorhq.com/hooks/dpp7zOnwhkHGWhn5lGRd/webhook-trigger/8cef90fe-8443-49bf-9b15-4829a138e0ce';
+    var WEBHOOK_URL='/api/site-lead';
     form.addEventListener('submit',async function(e){
       e.preventDefault();
       var fName=(document.getElementById('qm_fname')||{}).value||'';
@@ -1584,7 +1590,7 @@ head.appendChild(script);
       try{
         if(submitBtn){ submitBtn.disabled=true; submitBtn.innerHTML='Sending...'; }
         var payload={firstName:fName,lastName:lName,name:(fName+' '+lName).trim(),phone:phone,email:email,service:service,message:message,source:'alwaysgreenturfaz.com'};
-        var res=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        var res=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({}, payload, { attribution: window.agtLeadAttribution ? window.agtLeadAttribution() : {page_url:location.href,landing_url:location.href,referrer:document.referrer} }))});
         if(!res.ok) throw new Error('Webhook request failed');
         form.hidden=true;
         succ.hidden=false;

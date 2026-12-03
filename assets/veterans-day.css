@@ -1,0 +1,10 @@
+dialog.agt-veterans {
+  position:fixed; inset:0; margin:auto; padding:0; border:0; border-radius:12px;
+  width:min(570px,94vw,72vh); width:min(570px,94vw,72dvh);
+  background:#294324; box-shadow:0 16px 65px #0006;
+}
+.agt-veterans::backdrop {background:#08150ec4}
+.agt-veterans .vet-book,.agt-veterans img {display:block;width:100%;height:auto}
+.agt-veterans .vet-phone {position:absolute;left:39%;top:82%;width:32%;height:7%}
+.agt-veterans .vet-close {position:absolute;top:8px;left:8px;width:36px;height:36px;border:1px solid #fff9;border-radius:50%;background:#102519ce;color:white;font:24px/1 Arial;cursor:pointer}
+.agt-veterans :focus-visible {outline:3px solid white;outline-offset:-3px}

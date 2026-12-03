@@ -76,6 +76,9 @@
     .io pre { margin:0; padding:10px; font-size:.72rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#243b2b; white-space:pre-wrap; word-break:break-word; max-height:280px; overflow:auto; }
     .step-err { margin-top:8px; background:var(--danger-bg); border:1px solid var(--danger-border); color:var(--danger); border-radius:8px; padding:8px 10px; font-size:.78rem; white-space:pre-wrap; }
     .endpoint { font-family:ui-monospace,Menlo,monospace; font-size:.78rem; color:var(--text-2); cursor:pointer; }
+    .run-search { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 10px; }
+    .run-search input { flex:1 1 260px; min-width:0; }
+    .run-search-note { color:var(--muted); font-size:.76rem; margin:0 0 16px; }
   </style>
 </head>
 <body>
@@ -133,6 +136,12 @@
       </div>
       <div class="panel active" id="panel-nodes"></div>
       <div class="panel" id="panel-exec">
+        <form class="run-search" id="execSearchForm">
+          <input id="execSearchName" type="search" placeholder="Search contact name across all executions" aria-label="Contact name" autocomplete="off" />
+          <button class="btn" type="submit">Search</button>
+          <button class="btn secondary" id="execSearchClear" type="button">Clear</button>
+        </form>
+        <p class="run-search-note" id="execSearchNote">Showing the latest 100 runs. Search checks the full saved history for this workflow.</p>
         <div id="execStats" class="stats"></div>
         <div id="execList"></div>
       </div>
@@ -143,6 +152,7 @@
   <script type="module">
     import { supabase, requireSession, signOut, fmtPhx } from "./config.js";
     import { WORKFLOWS, ICONS } from "./workflow-defs.js";
+    import { searchRunHistory } from "./run-search.js";
     const byId = (id) => document.getElementById(id);
     byId("signOutBtn").addEventListener("click", signOut);
     const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -279,19 +289,54 @@
     });
 
     // ── Executions ──
-    let execLoaded = false;
+    let execLoaded = false, searchVersion = 0;
+    const searchInput = byId("execSearchName"), searchNote = byId("execSearchNote");
+    byId("execSearchForm").addEventListener("submit", (e) => { e.preventDefault(); searchExec(); });
+    byId("execSearchClear").addEventListener("click", () => {
+      searchVersion++; searchInput.value = ""; loadExec();
+    });
+    async function searchExec() {
+      const name = searchInput.value.trim();
+      if (!name) { loadExec(); return; }
+      if (name.length < 2) { searchNote.textContent = "Enter at least two characters of the contact name."; return; }
+      const version = ++searchVersion;
+      execLoaded = true;
+      byId("execList").innerHTML = `<div class="empty"><div class="spinner"></div>Searching saved executions…</div>`;
+      searchNote.textContent = "Searching the full saved history…";
+      try {
+        const result = await searchRunHistory(supabase, {
+          name, workflow: key,
+          cancelled: () => version !== searchVersion,
+          onProgress: ({ scanned, matched }) => {
+            if (version === searchVersion) searchNote.textContent = `Checked ${scanned} executions · ${matched} matches so far…`;
+          },
+        });
+        if (version !== searchVersion || result.cancelled) return;
+        searchNote.textContent = `Found ${result.matches.length} matching execution${result.matches.length === 1 ? "" : "s"} among ${result.scanned} saved runs.`;
+        renderExec(result.matches, true);
+      } catch (error) {
+        if (version !== searchVersion) return;
+        searchNote.textContent = "Search could not finish. Please try again.";
+        byId("execList").innerHTML = `<div class="empty">${esc(error.message || error)}</div>`;
+      }
+    }
     async function loadExec() {
+      const version = ++searchVersion;
       execLoaded = true;
       byId("execList").innerHTML = `<div class="empty"><div class="spinner"></div>Loading executions…</div>`;
       const { data, error } = await supabase.from("workflow_runs").select("*").eq("workflow", key).order("created_at", { ascending: false }).limit(100);
+      if (version !== searchVersion) return;
       if (error) { byId("execList").innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div>${error.message}</div>`; return; }
-      const rows = data || [];
+      searchNote.textContent = "Showing the latest 100 runs. Search checks the full saved history for this workflow.";
+      renderExec(data || [], false);
+    }
+    function renderExec(rows, searched) {
       const ok = rows.filter((r) => r.status === "success").length, err = rows.filter((r) => r.status === "error").length;
       byId("execStats").innerHTML = `
         <div class="stat"><div class="stat-label">Runs</div><div class="stat-value">${rows.length}</div></div>
         <div class="stat"><div class="stat-label">Success</div><div class="stat-value" style="color:var(--ok);">${ok}</div></div>
         <div class="stat"><div class="stat-label">Errors</div><div class="stat-value" style="color:${err?"var(--danger)":"var(--muted)"};">${err}</div></div>`;
-      if (!rows.length) { byId("execList").innerHTML = `<div class="empty"><div class="empty-icon">📭</div>No runs yet. Trigger the workflow to see executions here.</div>`; return; }
+      if (!rows.length) { byId("execList").innerHTML = `<div class="empty"><div class="empty-icon">📭</div>${searched ? "No executions matched this contact name." : "No runs yet. Trigger the workflow to see executions here."}</div>`; return; }
       byId("execList").innerHTML = rows.map((r) => {
         const steps = Array.isArray(r.steps) ? r.steps : [];
         const failed = steps.filter((s) => s.status === "error").length;
@@ -324,7 +369,7 @@
         });
         const out = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
-        if (out.ok) { btn.textContent = "✓ Re-ran"; setTimeout(loadExec, 900); }
+        if (out.ok) { btn.textContent = "✓ Re-ran"; setTimeout(() => searchInput.value.trim() ? searchExec() : loadExec(), 900); }
         else { throw new Error(out.error || "retry failed"); }
       } catch (err) {
         btn.textContent = "Failed"; btn.disabled = false;

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="/assets/lead-attribution.js"></script>
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -48,6 +49,7 @@
     .modal-card { background:#fff; border-radius:20px; width:100%; box-shadow:0 24px 70px rgba(0,0,0,.35); position:relative; margin:auto; animation:pop .22s ease; }
     @keyframes pop { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:none; } }
     .modal-lg { max-width:640px; }
+    .modal-xl { max-width:1020px; }
     .modal-sm { max-width:440px; }
     .modal-close { position:absolute; top:14px; right:14px; width:36px; height:36px; border-radius:50%; background:#f3f4f6; border:0; color:#6b7280; cursor:pointer; display:grid; place-items:center; z-index:3; transition:background .2s; }
     .modal-close:hover { background:#e5e7eb; color:#111827; }
@@ -92,6 +94,36 @@
     .benefit-card { transition: transform .25s ease, box-shadow .25s ease; }
     .benefit-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,.10); }
     .sticky-cta { display:none; }
+
+    /* Two-step direct-booking flow */
+    .booking-step[hidden] { display:none !important; }
+    .booking-progress { display:flex; justify-content:center; gap:8px; margin-bottom:18px; }
+    .booking-progress span { width:58px; height:4px; border-radius:999px; background:#d9dde3; transition:background .2s ease; }
+    .booking-progress span.active { background:#5f9f1e; }
+    .booking-choice { position:relative; display:flex; align-items:center; justify-content:center; min-height:50px; border:1px solid #dfe3e8; border-radius:12px; cursor:pointer; background:#fff; transition:.18s ease; }
+    .booking-choice:hover { border-color:#8cbf3f; background:#f7faef; }
+    .booking-choice:has(input:checked) { border:2px solid #5f9f1e; background:#eaf4d0; color:#2d743a; font-weight:700; }
+    .booking-choice input { position:absolute; opacity:0; pointer-events:none; }
+    .project-choice { justify-content:flex-start; gap:14px; padding:14px 16px; }
+    .project-choice .fake-check { width:24px; height:24px; flex:none; display:grid; place-items:center; border:2px solid #cbd2d9; border-radius:7px; color:transparent; background:#fff; font-weight:800; }
+    .project-choice:has(input:checked) .fake-check { border-color:#6aa424; background:#6aa424; color:#fff; }
+    .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+    .calendar-weekday { color:#8a929d; font-size:11px; font-weight:600; text-align:center; padding:3px 0 6px; }
+    .calendar-day { aspect-ratio:1; max-width:42px; width:100%; margin:auto; border:0; border-radius:999px; background:transparent; color:#aab0b8; font-size:13px; font-weight:600; cursor:default; }
+    .calendar-day.available { background:#eaf4d0; color:#447a19; cursor:pointer; }
+    .calendar-day.available:hover { box-shadow:0 0 0 2px #8cbf3f; }
+    .calendar-day.selected { background:#5f9f1e; color:#fff; box-shadow:0 0 0 3px rgba(95,159,30,.18); }
+    .calendar-day.today:not(.selected) { box-shadow:inset 0 0 0 1px #8cbf3f; }
+    .slot-choice { width:100%; min-height:60px; border:2px solid #72a936; border-radius:14px; background:#fff; color:#447a19; font-weight:700; transition:.18s ease; }
+    .slot-choice:not(:disabled):hover { background:#f4f9e9; }
+    .slot-choice.selected { background:#5f9f1e; border-color:#5f9f1e; color:#fff; }
+    .slot-choice:disabled { border-color:#e1e4e8; background:#f5f6f7; color:#b4bac1; cursor:not-allowed; text-decoration:line-through; }
+    @media (max-width: 760px) {
+      .modal-xl { max-width:640px; }
+      .booking-step-two-grid { grid-template-columns:1fr !important; }
+      .booking-summary { border-right:0 !important; border-bottom:1px solid #e5e7eb; padding-bottom:24px; }
+      .calendar-day { max-width:38px; }
+    }
   </style>
 <script>
 var head = document.head;
@@ -100,6 +132,7 @@ script.type = 'text/javascript';
 script.src = "https://t.alwaysgreenturfaz.com/v1/lst/universal-script?ph=988e8306a4dd8bd61c9dfde4fbe0cb3808161ec78274b9cd6ba66da92e61dd5d&tag=!clicked&ref_url=" + encodeURI(document.URL) ;
 head.appendChild(script);
 </script>
+<script defer src="/assets/ghl-chat.js"></script>
 </head>
 
 <body class="font-pop bg-gray-50 text-gray-900 antialiased">
@@ -193,7 +226,7 @@ head.appendChild(script);
     </div>
     <div class="benefit-card bg-white rounded-2xl p-6 shadow-soft ring-1 ring-black/5">
       <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background:#eaf4d0;"><svg class="w-6 h-6" style="color:#2d743a;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></div>
-      <h3 class="font-bold text-gray-900 text-base">15–30 Year Warranty</h3>
+      <h3 class="font-bold text-gray-900 text-base">Limited Product Warranty</h3>
       <p class="mt-2 text-sm text-gray-500 leading-relaxed">We stand behind our work with industry-leading warranties on both product and installation.</p>
     </div>
     <div class="benefit-card bg-white rounded-2xl p-6 shadow-soft ring-1 ring-black/5">
@@ -351,9 +384,9 @@ head.appendChild(script);
   <div class="mx-auto max-w-3xl flex flex-col sm:flex-row items-center gap-6 sm:gap-10 text-center sm:text-left">
     <div class="flex-shrink-0 w-20 h-20 rounded-full flex items-center justify-center shadow-glow badge-pulse" style="background:linear-gradient(135deg,#8cbf3f,#2d743a);"><svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></div>
     <div>
-      <h3 class="text-xl font-bold text-gray-900">10-Year Labor Warranty + 15–30 Year Product Warranty</h3>
+      <h3 class="text-xl font-bold text-gray-900">10-Year Labor Warranty + Limited Product Warranty</h3>
       <p class="mt-1 text-sm font-semibold" style="color:#2d743a;">In Writing — Before We Start.</p>
-      <p class="mt-2 text-gray-500 text-sm sm:text-base leading-relaxed">You'll get every warranty term on paper before installation day. 10 years on our labor, 15–30 years on the product, and a team that answers the phone if anything ever needs attention.</p>
+      <p class="mt-2 text-gray-500 text-sm sm:text-base leading-relaxed">You'll get every warranty term on paper before installation day. 10 years on our labor, product coverage according to the written warranty, and a team that answers the phone if anything ever needs attention.</p>
     </div>
   </div>
 </section>
@@ -374,76 +407,53 @@ head.appendChild(script);
   </a>
 </div>
 
-<!-- ========================= SCHEDULE ONLINE MODAL (booking form) ========================= -->
+<!-- ========================= SCHEDULE ONLINE MODAL (two-step booking flow) ========================= -->
 <div id="bookingModal" class="modal-overlay hidden" aria-modal="true" role="dialog">
-  <div class="modal-card modal-lg">
+  <div class="modal-card modal-xl">
     <button class="modal-close" type="button" data-close aria-label="Close">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
     <div class="p-5 sm:p-8">
-      <div class="text-center">
-        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Book your FREE CONSULTATION</h2>
-        <p class="mt-1 text-xs sm:text-sm text-gray-500">Takes less than 60 seconds</p>
-      </div>
+      <form id="apptForm" novalidate>
+        <div id="bookingStep1" class="booking-step mx-auto max-w-2xl">
+          <div class="booking-progress" aria-label="Step 1 of 2"><span class="active"></span><span></span></div>
+          <div class="text-center"><h2 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Book your free consultation</h2><p class="mt-1 text-xs sm:text-sm text-gray-500">Takes less than 60 seconds</p></div>
+          <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div><label class="block text-sm font-medium text-gray-800">First name</label><input id="firstName" type="text" name="first_name" required maxlength="100" autocomplete="given-name" placeholder="Jane" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-leaf focus:ring-4 focus:ring-[#eaf4d0]"></div>
+            <div><label class="block text-sm font-medium text-gray-800">Last name</label><input id="lastName" type="text" name="last_name" required maxlength="100" autocomplete="family-name" placeholder="Doe" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-leaf focus:ring-4 focus:ring-[#eaf4d0]"></div>
+            <div><label class="block text-sm font-medium text-gray-800">Email</label><input id="bookingEmail" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="jane@example.com" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-leaf focus:ring-4 focus:ring-[#eaf4d0]"></div>
+            <div><label class="block text-sm font-medium text-gray-800">Phone number</label><input id="phoneUS" type="tel" name="phone" inputmode="tel" autocomplete="tel" required maxlength="16" placeholder="(480) 555-1234" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-leaf focus:ring-4 focus:ring-[#eaf4d0]"><p id="phoneInvalidMsg" class="mt-1 hidden text-xs text-red-600">Please enter a valid Arizona phone number.</p></div>
+            <div class="sm:col-span-2"><label class="block text-sm font-medium text-gray-800">Address</label><input id="address" type="text" name="address" required autocomplete="street-address" placeholder="Start typing your address…" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-leaf focus:ring-4 focus:ring-[#eaf4d0]"><input type="hidden" id="addrStreet"><input type="hidden" id="addrCity"><input type="hidden" id="addrState"><input type="hidden" id="addrZip"></div>
+          </div>
+          <div class="my-6 border-t border-gray-200"></div>
+          <fieldset><legend class="text-sm font-medium text-gray-800">How big of an area?</legend><div class="mt-2 grid grid-cols-2 gap-2">
+            <label class="booking-choice"><input type="radio" name="area_size" value="300-350sqft" required><span>300–350 sqft</span></label><label class="booking-choice"><input type="radio" name="area_size" value="500-1000sqft"><span>500–1k sqft</span></label><label class="booking-choice"><input type="radio" name="area_size" value="1000-2000sqft"><span>1k–2k sqft</span></label><label class="booking-choice"><input type="radio" name="area_size" value="2000sqft-and-up"><span>2k+ sqft</span></label>
+          </div></fieldset>
+          <fieldset class="mt-5"><legend class="text-sm font-medium text-gray-800">Project type</legend><div class="mt-2 grid gap-2">
+            <label class="booking-choice project-choice"><input type="checkbox" name="project_type" value="Turf Replacement"><span class="fake-check">✓</span><span><strong class="block text-sm">Turf Replacement</strong><small class="block mt-0.5 font-normal text-gray-500">Replace existing grass or turf</small></span></label>
+            <label class="booking-choice project-choice"><input type="checkbox" name="project_type" value="New Turf Area"><span class="fake-check">✓</span><span><strong class="block text-sm">New Turf Area</strong><small class="block mt-0.5 font-normal text-gray-500">Add turf to dirt, rock, or an unused area</small></span></label>
+            <label class="booking-choice project-choice"><input type="checkbox" name="project_type" value="Custom Yard Design"><span class="fake-check">✓</span><span><strong class="block text-sm">Custom Yard Design</strong><small class="block mt-0.5 font-normal text-gray-500">Transform multiple areas or redesign the space</small></span></label>
+          </div></fieldset>
+          <label class="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm leading-relaxed text-gray-700 transition hover:border-leaf hover:bg-[#f7faef]">
+            <input id="decisionMakersPresent" type="checkbox" name="decision_makers_present" value="yes" required class="mt-1 h-4 w-4 flex-none">
+            <span><strong class="text-gray-900">Required:</strong> I confirm that both decision-makers will be present for the appointment.</span>
+          </label>
+          <button id="continueBooking" type="button" class="mt-6 w-full rounded-xl px-6 py-3.5 font-semibold text-white transition hover:brightness-105 focus:outline-none focus:ring-4" style="background:#5f9f1e;--tw-ring-color:#eaf4d0;">Continue to pick a time</button><p class="mt-3 text-center text-xs text-gray-400">Step 1 of 2</p>
+        </div>
 
-      <form id="apptForm" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4" novalidate>
-        <div>
-          <label class="block text-sm font-medium text-gray-800">First Name</label>
-          <input type="text" name="first_name" required placeholder="Jane"
-            class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition"
-            onfocus="this.style.borderColor='#8cbf3f';this.style.boxShadow='0 0 0 4px #eaf4d0';" onblur="this.style.borderColor='';this.style.boxShadow='';">
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-800">Last Name</label>
-          <input type="text" name="last_name" required placeholder="Doe"
-            class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition"
-            onfocus="this.style.borderColor='#8cbf3f';this.style.boxShadow='0 0 0 4px #eaf4d0';" onblur="this.style.borderColor='';this.style.boxShadow='';">
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-800">Email</label>
-          <input type="email" name="email" required placeholder="jane@example.com"
-            class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition"
-            onfocus="this.style.borderColor='#8cbf3f';this.style.boxShadow='0 0 0 4px #eaf4d0';" onblur="this.style.borderColor='';this.style.boxShadow='';">
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-800">Phone Number</label>
-          <input id="phoneUS" type="tel" name="phone" inputmode="tel" autocomplete="tel" required placeholder="(555) 123-4567"
-            class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition"
-            onfocus="this.style.borderColor='#8cbf3f';this.style.boxShadow='0 0 0 4px #eaf4d0';" onblur="this.style.borderColor='';this.style.boxShadow='';">
-          <p id="phoneInvalidMsg" class="mt-1 hidden text-xs text-red-600">We only serve within Arizona.</p>
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-sm font-medium text-gray-800">Address</label>
-          <input id="address" type="text" name="address" required placeholder="Start typing your address…"
-            class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition"
-            onfocus="this.style.borderColor='#8cbf3f';this.style.boxShadow='0 0 0 4px #eaf4d0';" onblur="this.style.borderColor='';this.style.boxShadow='';">
-          <input type="hidden" id="addrStreet"><input type="hidden" id="addrCity"><input type="hidden" id="addrState"><input type="hidden" id="addrZip">
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-sm font-medium text-gray-800">Preferred date</label>
-          <input id="apptDate" name="appt_date" type="date" required
-            class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition"
-            onfocus="this.style.borderColor='#8cbf3f';this.style.boxShadow='0 0 0 4px #eaf4d0';" onblur="this.style.borderColor='';this.style.boxShadow='';">
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-sm font-medium text-gray-800">Available time</label>
-          <div id="slotWindows" class="mt-2">
-            <p class="text-sm text-gray-400 py-1">Pick a date to see available times.</p>
+        <div id="bookingStep2" class="booking-step" hidden>
+          <div class="booking-progress" aria-label="Step 2 of 2"><span class="active"></span><span class="active"></span></div>
+          <div class="booking-step-two-grid grid" style="grid-template-columns:280px minmax(0,1fr);">
+            <aside class="booking-summary pr-6 sm:pr-8 border-r border-gray-200"><p class="text-sm text-gray-500">Always Green Turf AZ</p><h2 class="mt-1 text-xl font-bold leading-tight">Free Design Consultation</h2><div class="mt-6 space-y-4 text-sm text-gray-600"><p class="flex gap-3"><span aria-hidden="true">◷</span><span>Duration: TBD</span></p><p class="flex gap-3"><span aria-hidden="true">⌖</span><span id="summaryAddress"></span></p></div><div class="mt-6 border-t border-gray-200 pt-5 text-sm text-gray-400"><p id="summaryArea"></p><p id="summaryProjects" class="mt-2"></p></div><button id="editBookingDetails" type="button" class="mt-6 text-sm font-medium text-gray-600 hover:text-moss">← Edit details</button></aside>
+            <div class="pt-7 md:pt-0 md:pl-8"><h2 class="text-xl font-bold text-gray-900">Select a date and time</h2><div class="mt-5 grid gap-7 lg:grid-cols-[minmax(0,1fr)_190px]">
+              <div><div class="flex items-center justify-between"><button id="calendarPrev" type="button" class="w-9 h-9 rounded-full hover:bg-gray-100" aria-label="Previous month">‹</button><strong id="calendarMonth" class="text-sm"></strong><button id="calendarNext" type="button" class="w-9 h-9 rounded-full hover:bg-gray-100" aria-label="Next month">›</button></div><div class="calendar-grid mt-2" aria-hidden="true"><span class="calendar-weekday">SUN</span><span class="calendar-weekday">MON</span><span class="calendar-weekday">TUE</span><span class="calendar-weekday">WED</span><span class="calendar-weekday">THU</span><span class="calendar-weekday">FRI</span><span class="calendar-weekday">SAT</span></div><div id="calendarDays" class="calendar-grid" aria-live="polite"></div><p class="mt-6 text-sm text-gray-500">◎ &nbsp;Arizona time (MST) · no DST</p></div>
+              <div><h3 id="slotDateHeading" class="font-bold text-gray-900">Choose a date</h3><div id="slotWindows" class="mt-3 grid gap-2"><p class="text-sm text-gray-400">Available times will appear here.</p></div></div>
+            </div></div>
           </div>
-          <input type="hidden" id="selectedSlot" name="selected_slot">
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-sm font-medium text-gray-800">How big of an area?</label>
-          <div class="mt-2 grid grid-cols-3 gap-1.5 sm:gap-2">
-            <label class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 px-2 py-2 cursor-pointer hover:bg-[#eaf4d0]/50"><input type="radio" name="area_size" value="500-1000sqft" class="h-4 w-4"><span class="text-xs text-gray-800">500–1k sqft</span></label>
-            <label class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 px-2 py-2 cursor-pointer hover:bg-[#eaf4d0]/50"><input type="radio" name="area_size" value="1000-2000sqft" class="h-4 w-4"><span class="text-xs text-gray-800">1k–2k sqft</span></label>
-            <label class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 px-2 py-2 cursor-pointer hover:bg-[#eaf4d0]/50"><input type="radio" name="area_size" value="2000sqft-and-up" class="h-4 w-4"><span class="text-xs text-gray-800">2k+ sqft</span></label>
-          </div>
-        </div>
-        <div class="sm:col-span-2">
-          <button id="submitBtn" type="submit" class="w-full rounded-xl px-6 py-3.5 font-semibold text-white transition hover:brightness-105 focus:outline-none focus:ring-4"
-            style="background:linear-gradient(135deg,#8cbf3f,#bdd431,#2d743a);box-shadow:0 12px 24px rgba(140,191,63,.30);--tw-ring-color:#eaf4d0;">Book My FREE CONSULTATION</button>
-          <p class="mt-3 text-xs text-gray-500">(Our team will reach out to confirm your information and finalize the details.)</p>
+          <div class="mt-7 -mx-5 sm:-mx-8 -mb-5 sm:-mb-8 border-t border-gray-200 bg-gray-50 px-5 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-b-[20px]"><p id="bookingSelection" class="text-sm text-gray-500">Select an available date and time.</p><button id="submitBtn" type="submit" disabled class="w-full sm:w-auto rounded-xl px-7 py-3.5 font-semibold text-white transition hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed" style="background:#5f9f1e;">Confirm booking</button></div>
+          <input type="hidden" id="apptDate" name="appt_date"><input type="hidden" id="selectedSlot" name="selected_slot">
+          <input style="position:absolute;left:-9999px" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input type="hidden" id="apptStartedAt" name="form_started_at">
         </div>
       </form>
       <div id="formStatus" class="hidden rounded-xl px-4 py-3 text-sm mt-3" aria-live="polite"></div>
@@ -478,17 +488,18 @@ head.appendChild(script);
         <form id="callForm" class="mt-5 grid grid-cols-1 gap-4" novalidate>
           <div>
             <label class="block text-sm font-medium text-gray-800">Full Name</label>
-            <input id="callName" name="full_name" type="text" autocomplete="name" required placeholder="Jane Doe"
+            <input id="callName" name="full_name" type="text" autocomplete="name" required maxlength="100" placeholder="Jane Doe"
               class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 outline-none transition"
               onfocus="this.style.borderColor='#8cbf3f';this.style.boxShadow='0 0 0 4px #eaf4d0';" onblur="this.style.borderColor='';this.style.boxShadow='';">
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-800">Phone Number</label>
-            <input id="callPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(555) 123-4567"
+            <input id="callPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="16" placeholder="(480) 555-1234"
               class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 outline-none transition"
               onfocus="this.style.borderColor='#8cbf3f';this.style.boxShadow='0 0 0 4px #eaf4d0';" onblur="this.style.borderColor='';this.style.boxShadow='';">
           </div>
           <input style="position:absolute;left:-9999px" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input type="hidden" id="callStartedAt" name="form_started_at">
           <button id="callSubmitBtn" type="submit" class="w-full rounded-xl px-6 py-3.5 font-semibold text-white transition hover:brightness-105 focus:outline-none focus:ring-4"
             style="background:linear-gradient(135deg,#8cbf3f,#bdd431,#2d743a);box-shadow:0 12px 24px rgba(140,191,63,.30);--tw-ring-color:#eaf4d0;">Request My Call Back</button>
           <div id="callMsg" class="hidden rounded-xl px-4 py-3 text-sm"></div>
@@ -513,8 +524,9 @@ head.appendChild(script);
   // ---------- Modal open/close ----------
   function openModal(id){ byId(id).classList.remove('hidden'); document.body.classList.add('modal-open'); }
   function closeOverlay(o){ o.classList.add('hidden'); document.body.classList.remove('modal-open'); }
-  byId('onlineBtn').addEventListener('click', function(){ openModal('bookingModal'); });
-  byId('callBtn').addEventListener('click', function(){ openModal('callModal'); byId('callName').focus(); });
+  byId('onlineBtn').addEventListener('click', function(){ byId('apptStartedAt').value=String(Date.now()); openModal('bookingModal'); });
+  if (location.hash === '#schedule') byId('onlineBtn').click();
+  byId('callBtn').addEventListener('click', function(){ byId('callStartedAt').value=String(Date.now()); openModal('callModal'); byId('callName').focus(); });
   document.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click', function(){ closeOverlay(b.closest('.modal-overlay')); }); });
   document.querySelectorAll('.modal-overlay').forEach(function(o){ o.addEventListener('click', function(e){ if (e.target === o) closeOverlay(o); }); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(closeOverlay); });
@@ -526,9 +538,11 @@ head.appendChild(script);
       e.preventDefault();
       var full_name = byId('callName').value.trim(), phone = byId('callPhone').value.trim(), company = byId('callForm').company.value;
       if (!full_name || !phone){ showMsg('Please enter your name and phone number.', false); return; }
+      if (!isPlausibleName(full_name)){ showMsg('Please enter a valid full name.', false); byId('callName').focus(); return; }
+      if (!isValidUSPhone(phone)){ showMsg('Please enter a valid 10-digit phone number.', false); byId('callPhone').focus(); return; }
       var btn = byId('callSubmitBtn'); btn.disabled = true; var t = btn.textContent; btn.textContent = 'Sending…';
       try {
-        var res = await fetch('/api/request-call', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ full_name:full_name, phone:phone, company:company }) });
+        var res = await fetch('/api/request-call', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ full_name:full_name, phone:phone, company:company, attribution: window.agtLeadAttribution ? window.agtLeadAttribution() : {}, form_started_at:byId('callStartedAt').value }) });
         var data = await res.json().catch(function(){ return {}; });
         if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again or call us directly.');
         byId('callInner').classList.add('hidden'); byId('callSuccess').classList.remove('hidden');
@@ -538,12 +552,31 @@ head.appendChild(script);
   })();
 
   // ---------- Booking form (phone mask, AZ validation, Google Places, GHL webhook) ----------
-  var azAreaCodes = new Set(['480','520','602','623','928']);
+  // Include the requested 360 exception for customers booking Arizona service.
+  var azAreaCodes = new Set(['360','480','520','602','623','928']);
   var usPhonePattern = /^(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}$/;
+  function normalizedPhone(value){ var digits=String(value||'').replace(/\D/g,''); return digits.length===11&&digits.charAt(0)==='1'?digits.slice(1):digits; }
+  function isValidUSPhone(value){
+    if(!usPhonePattern.test(value)) return false;
+    var digits=normalizedPhone(value), area=digits.slice(0,3), exchange=digits.slice(3,6), subscriber=digits.slice(6);
+    if(digits.length!==10||!/^[2-9]\d{2}$/.test(area)||!/^[2-9]\d{2}$/.test(exchange)||area.endsWith('11')||exchange.endsWith('11')) return false;
+    if(/^(\d)\1{9}$/.test(digits)||digits==='1234567890'||digits==='9876543210') return false;
+    return !(exchange==='555'&&Number(subscriber)>=100&&Number(subscriber)<=199);
+  }
   function isValidArizonaPhone(value){
-    if (!usPhonePattern.test(value)) return false;
-    var digits = value.replace(/\D/g,''); var normalized = digits.length===11 && digits.startsWith('1') ? digits.slice(1) : digits;
-    if (normalized.length !== 10) return false; return azAreaCodes.has(normalized.slice(0,3));
+    if (!isValidUSPhone(value)) return false;
+    return azAreaCodes.has(normalizedPhone(value).slice(0,3));
+  }
+  function isPlausibleName(value){ var v=String(value||'').trim(); return v.length>=2&&/[a-z]/i.test(v)&&!/https?:\/\/|www\.|@|\d{4,}|(.)\1{5,}/i.test(v); }
+  function emailError(value){
+    var v=String(value||'').trim().toLowerCase(), m=v.match(/^([^\s@]{1,64})@([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+)$/i);
+    if(!m||v.indexOf('..')!==-1) return 'Please enter a valid email address.';
+    var blocked=new Set(['example.com','example.net','example.org','invalid.com','test.com','10minutemail.com','guerrillamail.com','mailinator.com','maildrop.cc','sharklasers.com','temp-mail.org','tempmail.com','throwawaymail.com','yopmail.com']);
+    if(blocked.has(m[2])) return 'Please use a permanent email address.';
+    var typos={'gamil.com':'gmail.com','gmai.com':'gmail.com','gmail.co':'gmail.com','gmail.con':'gmail.com','gmial.com':'gmail.com','gnail.com':'gmail.com','hotmai.com':'hotmail.com','hotmail.co':'hotmail.com','outlok.com':'outlook.com','yahoo.co':'yahoo.com','yaho.com':'yahoo.com'};
+    if(typos[m[2]]) return 'Please check your email address. Did you mean @'+typos[m[2]]+'?';
+    if(/^(test|fake|spam|asdf|qwerty|none|null|noreply|no-reply)\d*$/i.test(m[1])||/(.)\1{6,}/i.test(m[1])) return 'Please enter your real email address.';
+    return '';
   }
   (function(){
     var input = byId('phoneUS'), invalidMsg = byId('phoneInvalidMsg'); if(!input) return;
@@ -553,6 +586,12 @@ head.appendChild(script);
     function setInvalid(v){ input.dataset.invalid = v?'true':'false'; input.style.borderColor = v?'#f87171':''; if (invalidMsg) invalidMsg.classList.toggle('hidden', !v); }
     input.addEventListener('input', function(){ var f = formatUS(input.value.replace(/\D/g,'')); input.value = f; input.setSelectionRange(f.length,f.length); setInvalid(f.length>0 && !isValidArizonaPhone(f)); });
     input.addEventListener('blur', function(){ var f = formatUS(input.value.replace(/\D/g,'')); input.value = f; setInvalid(input.value.length>0 && !isValidArizonaPhone(input.value)); });
+  })();
+  (function(){
+    var input=byId('callPhone'); if(!input) return;
+    function format(digits){ digits=digits.replace(/\D/g,''); if(digits.startsWith('1')&&digits.length>10) digits=digits.slice(1); digits=digits.slice(0,10); var a=digits.slice(0,3),b=digits.slice(3,6),c=digits.slice(6); if(digits.length>6)return '('+a+') '+b+'-'+c;if(digits.length>3)return '('+a+') '+b;if(digits.length)return '('+a;return ''; }
+    input.addEventListener('input',function(){ input.value=format(input.value); });
+    input.addEventListener('blur',function(){ input.value=format(input.value); });
   })();
 
   var placeData = { street:'', city:'', state:'', zip:'' };
@@ -573,41 +612,72 @@ head.appendChild(script);
   }
   window.__initPlaces = initAddressAutocomplete;
 
-  // ---------- Date picker + live GHL availability ----------
+  // ---------- Two-step flow + live GHL availability calendar ----------
   (function(){
-    var dateInput = byId('apptDate'), wrap = byId('slotWindows'), hidden = byId('selectedSlot');
-    if (!dateInput) return;
-    var phx = new Date(Date.now() - 7*3600*1000);              // shift to Phoenix wall-clock
-    var ymd = function(d){ return d.toISOString().slice(0,10); };
-    dateInput.min = ymd(phx);
-    dateInput.max = ymd(new Date(phx.getTime() + 30*86400*1000));
+    var form = byId('apptForm'), step1 = byId('bookingStep1'), step2 = byId('bookingStep2');
+    var dateInput = byId('apptDate'), slotInput = byId('selectedSlot'), wrap = byId('slotWindows');
+    var submit = byId('submitBtn'), daysWrap = byId('calendarDays');
+    var nowPhx = new Date(Date.now() - 7*3600*1000), today = nowPhx.toISOString().slice(0,10);
+    var maxDate = new Date(nowPhx.getTime() + 30*86400*1000).toISOString().slice(0,10);
+    var view = new Date(Date.UTC(nowPhx.getUTCFullYear(), nowPhx.getUTCMonth(), 1));
+    var monthData = {};
+    var fixed = [{hour:8,label:'8:00 am'},{hour:11,label:'11:00 am'},{hour:14,label:'2:00 pm'},{hour:17,label:'5:00 pm'}];
+    var pad = function(n){ return String(n).padStart(2,'0'); };
+    var monthKey = function(d){ return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1); };
+    var areaLabels = {'300-350sqft':'300–350 sqft','500-1000sqft':'500–1k sqft','1000-2000sqft':'1k–2k sqft','2000sqft-and-up':'2k+ sqft'};
 
-    function msg(t){ wrap.innerHTML = '<p class="text-sm text-gray-400 py-1">'+t+'</p>'; }
-    function render(slots){
-      hidden.value = '';
-      if (!slots.length){ msg('No openings that day — please try another date.'); return; }
-      wrap.innerHTML = '<div class="max-h-52 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-1.5 pr-1">' + slots.map(function(s){
-        return '<button type="button" class="slot rounded-lg border border-gray-200 py-2 text-xs font-semibold text-gray-800 transition hover:bg-[#eaf4d0]/60" data-value="'+s.value+'">'+s.label+'</button>';
-      }).join('') + '</div>';
-      wrap.querySelectorAll('.slot').forEach(function(b){
-        b.addEventListener('click', function(){
-          wrap.querySelectorAll('.slot').forEach(function(x){ x.style.borderColor=''; x.style.background=''; x.style.color=''; x.style.boxShadow=''; });
-          b.style.borderColor='#8cbf3f'; b.style.background='#eaf4d0'; b.style.color='#2d743a'; b.style.boxShadow='0 0 0 3px rgba(140,191,63,.25)';
-          hidden.value = b.dataset.value;
-        });
-      });
+    function selectedProjects(){ return Array.from(form.querySelectorAll('[name="project_type"]:checked')).map(function(x){ return x.value; }); }
+    function showError(msg, field){ var s=byId('formStatus'); s.textContent=msg; s.className='rounded-xl px-4 py-3 text-sm mt-3'; s.style.background='#fef2f2'; s.style.color='#991b1b'; s.style.boxShadow='inset 0 0 0 1px #fecaca'; if(field) field.focus(); }
+    function clearError(){ byId('formStatus').classList.add('hidden'); }
+    function validateDetails(){
+      var fields = [byId('firstName'),byId('lastName'),byId('bookingEmail'),byId('phoneUS'),byId('address')];
+      for (var i=0;i<fields.length;i++){ if(!fields[i].checkValidity()){ showError('Please complete all required contact details.',fields[i]); return false; } }
+      if(!isPlausibleName(byId('firstName').value)||!isPlausibleName(byId('lastName').value)){ showError('Please enter a valid first and last name.',byId('firstName')); return false; }
+      var emailMsg=emailError(byId('bookingEmail').value); if(emailMsg){ showError(emailMsg,byId('bookingEmail')); return false; }
+      if(!isValidArizonaPhone(byId('phoneUS').value.trim())){ showError('We only serve within Arizona.',byId('phoneUS')); return false; }
+      if(!form.querySelector('[name="area_size"]:checked')){ showError('Please choose the approximate area size.'); return false; }
+      if(!selectedProjects().length){ showError('Please choose at least one project type.'); return false; }
+      if(!byId('decisionMakersPresent').checked){ showError('Please confirm that both decision-makers will be present for the appointment.',byId('decisionMakersPresent')); return false; }
+      clearError(); return true;
     }
-    dateInput.addEventListener('change', async function(){
-      var d = dateInput.value; hidden.value = '';
-      if (!d){ msg('Pick a date to see available times.'); return; }
-      msg('Checking availability…');
-      try {
-        var res = await fetch('/api/slots?date=' + encodeURIComponent(d));
-        var data = await res.json();
-        if (!res.ok || !data.slots) throw new Error(data.error || 'error');
-        render(data.slots);
-      } catch (e){ msg('Could not load availability — please try another date or call us.'); }
-    });
+    function fillSummary(){
+      var area = form.querySelector('[name="area_size"]:checked').value;
+      byId('summaryAddress').textContent = byId('address').value.trim();
+      byId('summaryArea').textContent = areaLabels[area] || area;
+      byId('summaryProjects').textContent = selectedProjects().join(', ');
+    }
+    byId('continueBooking').addEventListener('click', function(){ if(!validateDetails()) return; fillSummary(); step1.hidden=true; step2.hidden=false; loadMonth(); });
+    byId('editBookingDetails').addEventListener('click', function(){ step2.hidden=true; step1.hidden=false; clearError(); });
+
+    function setLoading(text){ daysWrap.innerHTML='<p class="col-span-7 py-8 text-center text-sm text-gray-400">'+text+'</p>'; }
+    async function loadMonth(){
+      var key=monthKey(view); byId('calendarMonth').textContent=view.toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}); setLoading('Checking availability…');
+      try { var res=await fetch('/api/slots?month='+key), data=await res.json(); if(!res.ok||!data.days) throw new Error(data.error||'error'); monthData=data.days; renderCalendar(); }
+      catch(e){ setLoading('Could not load availability. Please try again.'); }
+    }
+    function renderCalendar(){
+      var y=view.getUTCFullYear(), m=view.getUTCMonth(), first=new Date(Date.UTC(y,m,1)).getUTCDay(), count=new Date(Date.UTC(y,m+1,0)).getUTCDate(), html='';
+      for(var blank=0;blank<first;blank++) html+='<span></span>';
+      for(var day=1;day<=count;day++){
+        var ymd=y+'-'+pad(m+1)+'-'+pad(day), available=ymd>=today&&ymd<=maxDate&&monthData[ymd]&&monthData[ymd].length;
+        var cls='calendar-day'+(available?' available':'')+(ymd===dateInput.value?' selected':'')+(ymd===today?' today':'');
+        html+='<button type="button" class="'+cls+'" data-date="'+ymd+'" '+(available?'':'disabled')+' aria-label="'+ymd+(available?', available':', unavailable')+'">'+day+'</button>';
+      }
+      daysWrap.innerHTML=html;
+      daysWrap.querySelectorAll('.available').forEach(function(b){ b.addEventListener('click',function(){ chooseDate(b.dataset.date); }); });
+      var minMonth=today.slice(0,7), maxMonth=maxDate.slice(0,7); byId('calendarPrev').disabled=monthKey(view)<=minMonth; byId('calendarNext').disabled=monthKey(view)>=maxMonth;
+      byId('calendarPrev').style.opacity=byId('calendarPrev').disabled?'.25':'1'; byId('calendarNext').style.opacity=byId('calendarNext').disabled?'.25':'1';
+    }
+    function chooseDate(ymd){
+      dateInput.value=ymd; slotInput.value=''; submit.disabled=true; renderCalendar();
+      var date=new Date(ymd+'T12:00:00-07:00'); byId('slotDateHeading').textContent=date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'America/Phoenix'});
+      var available=monthData[ymd]||[];
+      wrap.innerHTML=fixed.map(function(f){ var slot=available.find(function(s){ return Number(String(s.value).slice(11,13))===f.hour; }); return '<button type="button" class="slot-choice" '+(slot?'data-value="'+slot.value+'"':'disabled')+'>'+f.label+'</button>'; }).join('');
+      wrap.querySelectorAll('[data-value]').forEach(function(b){ b.addEventListener('click',function(){ wrap.querySelectorAll('.slot-choice').forEach(function(x){x.classList.remove('selected');}); b.classList.add('selected'); slotInput.value=b.dataset.value; submit.disabled=false; byId('bookingSelection').textContent=date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'America/Phoenix'})+' at '+b.textContent; }); });
+      byId('bookingSelection').textContent='Select an available time.';
+    }
+    byId('calendarPrev').addEventListener('click',function(){ if(this.disabled)return; view=new Date(Date.UTC(view.getUTCFullYear(),view.getUTCMonth()-1,1)); loadMonth(); });
+    byId('calendarNext').addEventListener('click',function(){ if(this.disabled)return; view=new Date(Date.UTC(view.getUTCFullYear(),view.getUTCMonth()+1,1)); loadMonth(); });
   })();
 
   (function(){
@@ -621,6 +691,7 @@ head.appendChild(script);
       var fd = new FormData(form); var addressFull = (fd.get('address')||'').toString().trim();
       if (!placeData.street && addressFull) tryParseManualAddress(addressFull);
       var apptDate = (byId('apptDate').value||'').trim(), selectedSlot = (byId('selectedSlot').value||'').trim(), area = (fd.get('area_size')||'').toString();
+      var projectTypes = fd.getAll('project_type').map(function(v){ return String(v); });
       if (!apptDate){ setStatus('Please pick a date.', false); return; }
       if (!selectedSlot){ setStatus('Please choose an available time.', false); return; }
       if (!area){ setStatus('Please choose the area size.', false); return; }
@@ -628,17 +699,21 @@ head.appendChild(script);
       var slotHour = parseInt(selectedSlot.slice(11,13),10);
       var win = slotHour < 12 ? '9:00am-12:00pm' : (slotHour < 15 ? '12:00pm-3:00pm' : '3:00pm-6:00pm');
       var payload = {
+        attribution: window.agtLeadAttribution ? window.agtLeadAttribution() : {},
         first_name:(fd.get('first_name')||'').toString().trim(), last_name:(fd.get('last_name')||'').toString().trim(),
         email:(fd.get('email')||'').toString().trim(), phone_formatted:(fd.get('phone')||'').toString().trim(),
         phone_raw:((fd.get('phone')||'').toString().replace(/\D/g,'')),
         address_full:addressFull, address_street:placeData.street||'', address_city:placeData.city||'', address_state:placeData.state||'', address_zip:placeData.zip||'',
         available_days:[weekday], best_time_windows:[win], preferred_date:apptDate, selected_slot:selectedSlot, area_size:area, "project sqft":area,
-        source:'Free Design Appointment Form', submitted_at:new Date().toISOString()
+        project_types:projectTypes, project_type:projectTypes.join(', '),
+        decision_makers_present:fd.get('decision_makers_present')==='yes',
+        source:'Free Design Appointment Form', submitted_at:new Date().toISOString(), company:(fd.get('company')||'').toString(), form_started_at:byId('apptStartedAt').value
       };
       var original = btn.innerHTML; btn.disabled = true; btn.textContent = 'Sending…';
       try {
         var res = await fetch(WEBHOOK_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload), mode:'cors' });
-        if (!res.ok) throw new Error('HTTP '+res.status);
+        var data = await res.json().catch(function(){ return {}; });
+        if (!res.ok) throw new Error(data.error || 'Something went wrong sending your request.');
         form.classList.add('hidden');
         status.classList.add('hidden');
         var ok = byId('bookSuccess');
@@ -647,7 +722,7 @@ head.appendChild(script);
         (window.dataLayer = window.dataLayer || []).push({ event: 'form_submit', form_name: 'direct_booking' });
         ok.scrollIntoView({ behavior:'smooth', block:'center' });
         placeData = { street:'', city:'', state:'', zip:'' }; ['addrStreet','addrCity','addrState','addrZip'].forEach(function(id){ byId(id).value=''; });
-      } catch (err) { setStatus('Something went wrong sending your request. Please try again.', false); console.error('Webhook error:', err); }
+      } catch (err) { setStatus(err.message || 'Something went wrong sending your request. Please try again.', false); console.error('Webhook error:', err); }
       finally { btn.disabled = false; btn.innerHTML = original; }
     });
   })();

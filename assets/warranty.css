@@ -1,0 +1,36 @@
+/* Warranty centre */
+.hero.warranty-hero {
+  padding: clamp(95px,10vw,138px) 6vw clamp(32px,5vw,72px);
+  background:#f2f4ea; color:#18352a; text-align:left;
+}
+.warranty-intro,.agt-policy {max-width:1120px;margin-inline:auto}
+.warranty-intro {display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:clamp(24px,5vw,75px)}
+.warranty-hero h1 {margin:0;color:#18352a;font-size:clamp(40px,5.5vw,78px);line-height:1.02;letter-spacing:-.06em;font-weight:650}
+.warranty-hero .hero-sub {max-width:41ch;color:#40564a;margin:20px 0 24px;font-size:clamp(15px,1.2vw,18px);line-height:1.65}
+.warranty-photo {display:block;width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:24px 24px 70px 24px}
+.warranty-hero #file-claim {display:inline-flex;align-items:center;gap:24px;background:#174c32;color:white;border-radius:999px;padding:14px 24px}
+.warranty-hero #file-claim::after {content:'→';font-size:1.2em}
+.warranty-hero #file-claim:hover {background:#0e3723}
+.agt-policy {padding:clamp(32px,5vw,68px) 0;width:88%}
+.policy-head {display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.policy-head h2 {font-size:clamp(24px,3.2vw,38px);font-weight:650;letter-spacing:-.045em;line-height:1.15;margin:0;color:#18352a}
+.policy-head a {font-size:14px;font-weight:600;color:#245239;text-underline-offset:4px}
+.policy-section {border:1px solid #dce4d9;border-radius:16px;margin:12px 0;background:white}
+.policy-section summary {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px clamp(16px,3vw,30px);list-style:none;color:#18352a;font-size:clamp(16px,2vw,20px)}
+.policy-section summary::-webkit-details-marker {display:none}
+.policy-section summary::after {content:'+';display:grid;place-items:center;background:#edf3e9;border-radius:50%;width:32px;height:32px;font:22px/1 Arial;flex:none}
+.policy-section[open] summary::after {content:'−'}
+.policy-text {border-top:1px solid #dce4d9;padding:20px clamp(16px,3vw,30px);max-width:85ch;margin:auto;color:#334a3b;line-height:1.75}
+.policy-text h3 {color:#18352a}
+#claim-dialog {border-radius:20px;box-shadow:0 24px 82px #07190e45}
+#claim-dialog .card {box-shadow:none;padding:0 clamp(18px,4vw,36px) 30px}
+#claim-dialog .form-header {text-align:left;border-bottom:1px solid #dce4d9;padding-bottom:16px}
+#claim-dialog .form-header h2 {color:#18352a;font-size:clamp(23px,3.5vw,32px);letter-spacing:-.04em;line-height:1.1}
+#claim-dialog .claim-toolbar {padding:8px 15px}
+#claim-dialog #submitBtn {background:#174c32;color:white;border-radius:999px}
+@media(max-width:700px){.warranty-intro{grid-template-columns:1fr}.warranty-photo{aspect-ratio:2.5;border-radius:14px 14px 40px 14px}.policy-head{gap:8px}}
+
+.warranty-download {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px clamp(16px,3vw,30px);color:#18352a;font-size:clamp(16px,2vw,20px);font-weight:700;text-decoration:none;transition:background .15s,border-color .15s}
+.warranty-download .download-icon {display:grid;place-items:center;background:#edf3e9;border-radius:50%;width:32px;height:32px;flex:none}
+.warranty-download:hover {background:#f7faf5;border-color:#9bb39e}
+.warranty-download:focus-visible {outline:3px solid #245239;outline-offset:4px}
