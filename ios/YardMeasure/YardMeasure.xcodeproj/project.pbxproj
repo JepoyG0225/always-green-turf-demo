@@ -1,0 +1,213 @@
+// !$*UTF8*$!
+{
+	"archiveVersion" = "1";
+	"classes" = {
+	};
+	"objectVersion" = "56";
+	"objects" = {
+		"05DD881F0CD3644037764232" = {
+			"buildConfigurationList" = "A56DE8908B5D1D5910953E91";
+			"buildPhases" = ("EA7DC22FCBA2969BCC585A01", "F84E2E2DADD87384FB55F258");
+			"buildRules" = ();
+			"dependencies" = ("DE58E2B17C19600779694943");
+			"isa" = "PBXNativeTarget";
+			"name" = "YardMeasure";
+			"productName" = "YardMeasure";
+			"productReference" = "2BD987C6F2C21884E2DB55EF";
+			"productType" = "com.apple.product-type.application";
+		};
+		"07549590EF85DEABD000E993" = {
+			"buildSettings" = {
+				"CLANG_ENABLE_MODULES" = "YES";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "16.0";
+				"SDKROOT" = "iphoneos";
+			};
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+		};
+		"2AED7D32756B14EA9F882531" = {
+			"buildConfigurations" = ("758334148A4A7C6BAE3D1130", "83028A08A5BD34930B004573");
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+			"isa" = "XCConfigurationList";
+		};
+		"2BD987C6F2C21884E2DB55EF" = {
+			"explicitFileType" = "wrapper.application";
+			"isa" = "PBXFileReference";
+			"path" = "YardMeasure.app";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"49DAB5697B6433548A8DCB4B" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Scanner.swift";
+			"sourceTree" = "<group>";
+		};
+		"64292B1C2B2E13EAD8788FC8" = {
+			"children" = ("49DAB5697B6433548A8DCB4B", "FBDC4F23F93125BBEEAE800C");
+			"isa" = "PBXGroup";
+			"sourceTree" = "<group>";
+		};
+		"6C5590FB8218B57644BA2B2A" = {
+			"buildActionMask" = "2147483647";
+			"files" = ("82678AF02EB1EBC6BF756BBA");
+			"isa" = "PBXSourcesBuildPhase";
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"758334148A4A7C6BAE3D1130" = {
+			"buildSettings" = {
+				"CODE_SIGN_ENTITLEMENTS" = "YardMeasureClip.entitlements";
+				"INFOPLIST_FILE" = "YardMeasureClip-Info.plist";
+				"DEVELOPMENT_TEAM" = "826TQNNT37";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.alwaysgreenturf.YardMeasure.Clip";
+				"PRODUCT_NAME" = "YardMeasureClip";
+				"SKIP_INSTALL" = "YES";
+				"SWIFT_VERSION" = "5.0";
+				"TARGETED_DEVICE_FAMILY" = "1";
+			};
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+		};
+		"82678AF02EB1EBC6BF756BBA" = {
+			"fileRef" = "49DAB5697B6433548A8DCB4B";
+			"isa" = "PBXBuildFile";
+		};
+		"8291BBF163C7A3747F589EDF" = {
+			"buildSettings" = {
+				"CODE_SIGN_ENTITLEMENTS" = "YardMeasure.entitlements";
+				"INFOPLIST_FILE" = "YardMeasure-Info.plist";
+				"DEVELOPMENT_TEAM" = "826TQNNT37";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.alwaysgreenturf.YardMeasure";
+				"PRODUCT_NAME" = "YardMeasure";
+				"SKIP_INSTALL" = "NO";
+				"SWIFT_VERSION" = "5.0";
+				"TARGETED_DEVICE_FAMILY" = "1";
+			};
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+		};
+		"83028A08A5BD34930B004573" = {
+			"buildSettings" = {
+				"CODE_SIGN_ENTITLEMENTS" = "YardMeasureClip.entitlements";
+				"INFOPLIST_FILE" = "YardMeasureClip-Info.plist";
+				"DEVELOPMENT_TEAM" = "826TQNNT37";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.alwaysgreenturf.YardMeasure.Clip";
+				"PRODUCT_NAME" = "YardMeasureClip";
+				"SKIP_INSTALL" = "YES";
+				"SWIFT_VERSION" = "5.0";
+				"TARGETED_DEVICE_FAMILY" = "1";
+			};
+			"isa" = "XCBuildConfiguration";
+			"name" = "Release";
+		};
+		"911C100FBF6692F9AB444A10" = {
+			"buildConfigurationList" = "2AED7D32756B14EA9F882531";
+			"buildPhases" = ("6C5590FB8218B57644BA2B2A");
+			"buildRules" = ();
+			"dependencies" = ();
+			"isa" = "PBXNativeTarget";
+			"name" = "YardMeasureClip";
+			"productName" = "YardMeasureClip";
+			"productReference" = "E061BDA5A2C7E7F5DF560038";
+			"productType" = "com.apple.product-type.application.on-demand-install-capable";
+		};
+		"92EA6E1B8284FA560CC126D9" = {
+			"buildSettings" = {
+				"CLANG_ENABLE_MODULES" = "YES";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "16.0";
+				"SDKROOT" = "iphoneos";
+			};
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+		};
+		"95015442F65031C0088BDA01" = {
+			"buildSettings" = {
+				"CODE_SIGN_ENTITLEMENTS" = "YardMeasure.entitlements";
+				"INFOPLIST_FILE" = "YardMeasure-Info.plist";
+				"DEVELOPMENT_TEAM" = "826TQNNT37";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.alwaysgreenturf.YardMeasure";
+				"PRODUCT_NAME" = "YardMeasure";
+				"SKIP_INSTALL" = "NO";
+				"SWIFT_VERSION" = "5.0";
+				"TARGETED_DEVICE_FAMILY" = "1";
+			};
+			"isa" = "XCBuildConfiguration";
+			"name" = "Debug";
+		};
+		"98F54143AB4E86B28C3AFEE0" = {
+			"buildConfigurationList" = "C5B10440BD6D720588720327";
+			"compatibilityVersion" = "Xcode 14.0";
+			"developmentRegion" = "en";
+			"isa" = "PBXProject";
+			"knownRegions" = ("en", "Base");
+			"mainGroup" = "64292B1C2B2E13EAD8788FC8";
+			"productRefGroup" = "FBDC4F23F93125BBEEAE800C";
+			"projectDirPath" = "";
+			"projectRoot" = "";
+			"targets" = ("911C100FBF6692F9AB444A10", "05DD881F0CD3644037764232");
+		};
+		"A358E265F505CA8229E04999" = {
+			"fileRef" = "49DAB5697B6433548A8DCB4B";
+			"isa" = "PBXBuildFile";
+		};
+		"A56DE8908B5D1D5910953E91" = {
+			"buildConfigurations" = ("95015442F65031C0088BDA01", "8291BBF163C7A3747F589EDF");
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+			"isa" = "XCConfigurationList";
+		};
+		"C5B10440BD6D720588720327" = {
+			"buildConfigurations" = ("92EA6E1B8284FA560CC126D9", "07549590EF85DEABD000E993");
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+			"isa" = "XCConfigurationList";
+		};
+		"CFFF27C96089B93150F3553B" = {
+			"fileRef" = "E061BDA5A2C7E7F5DF560038";
+			"isa" = "PBXBuildFile";
+			"settings" = {
+				"ATTRIBUTES" = ("RemoveHeadersOnCopy");
+			};
+		};
+		"D799BAE6088A90139B415FCC" = {
+			"containerPortal" = "98F54143AB4E86B28C3AFEE0";
+			"isa" = "PBXContainerItemProxy";
+			"proxyType" = "1";
+			"remoteGlobalIDString" = "911C100FBF6692F9AB444A10";
+			"remoteInfo" = "YardMeasureClip";
+		};
+		"DE58E2B17C19600779694943" = {
+			"isa" = "PBXTargetDependency";
+			"target" = "911C100FBF6692F9AB444A10";
+			"targetProxy" = "D799BAE6088A90139B415FCC";
+		};
+		"E061BDA5A2C7E7F5DF560038" = {
+			"explicitFileType" = "wrapper.application";
+			"isa" = "PBXFileReference";
+			"path" = "YardMeasureClip.app";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"EA7DC22FCBA2969BCC585A01" = {
+			"buildActionMask" = "2147483647";
+			"files" = ("A358E265F505CA8229E04999");
+			"isa" = "PBXSourcesBuildPhase";
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"F84E2E2DADD87384FB55F258" = {
+			"buildActionMask" = "2147483647";
+			"dstPath" = "$(CONTENTS_FOLDER_PATH)/AppClips";
+			"dstSubfolderSpec" = "16";
+			"files" = ("CFFF27C96089B93150F3553B");
+			"isa" = "PBXCopyFilesBuildPhase";
+			"name" = "Embed App Clips";
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"FBDC4F23F93125BBEEAE800C" = {
+			"children" = ("E061BDA5A2C7E7F5DF560038", "2BD987C6F2C21884E2DB55EF");
+			"isa" = "PBXGroup";
+			"name" = "Products";
+			"sourceTree" = "<group>";
+		};
+	};
+	"rootObject" = "98F54143AB4E86B28C3AFEE0";
+}
