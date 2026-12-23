@@ -139,6 +139,20 @@ private struct ScannerScreen: View {
         node.geometry?.firstMaterial?.diffuse.contents = UIColor.systemGreen
         node.simdTransform = hit.worldTransform
         camera.scene.rootNode.addChildNode(node)
+        // Attach each edge to its newest corner so Undo and reset remove both.
+        if let previous = markers.last {
+            let delta = node.simdPosition - previous.simdPosition
+            let length = simd_length(delta)
+            if length > 0.001 {
+                let bar = SCNCylinder(radius: 0.018, height: CGFloat(length))
+                bar.firstMaterial?.lightingModel = .constant
+                bar.firstMaterial?.diffuse.contents = UIColor(red: 0.65, green: 1, blue: 0.23, alpha: 1)
+                let edge = SCNNode(geometry: bar)
+                node.addChildNode(edge)
+                edge.simdWorldPosition = previous.simdPosition + delta * 0.5
+                edge.simdWorldOrientation = simd_quatf(from: SIMD3<Float>(0, 1, 0), to: delta / length)
+            }
+        }
         markers.append(node)
         resetTarget("Point marked.")
     }
