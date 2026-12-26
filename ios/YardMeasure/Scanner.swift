@@ -33,6 +33,15 @@ private struct ScannerScreen: View {
 
             VStack {
                 Text(message).padding().background(.regularMaterial).cornerRadius(12)
+                if let policy = URL(string: "https://www.alwaysgreenturfaz.com/prototypes/yard-measurement/privacy") {
+                    Link("Privacy policy", destination: policy)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 44)
+                        .background(.regularMaterial, in: Capsule())
+                        .buttonStyle(.plain)
+                }
                 if AVCaptureDevice.default(for: .video)?.hasTorch == true {
                     Button(torch ? "Turn light off" : "Turn light on") { light(!torch) }
                         .disabled(!ready)
