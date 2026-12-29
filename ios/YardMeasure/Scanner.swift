@@ -25,36 +25,144 @@ private struct ScannerScreen: View {
     @Environment(\.scenePhase) var phase
     @Environment(\.openURL) var openURL
 
-    var body: some View {
-        ZStack {
-            CameraView(view: camera).overlay {
-                Image(systemName: "plus").font(.title.bold()).foregroundColor(stable ? .green : .white).shadow(radius: 2)
-            }.ignoresSafeArea()
+    @State private var expanded = false
+    @State private var resetting = false
+    @State private var leaving = false
+    @State private var warning = ""
+    private let lime = Color(red: 0.79, green: 0.9, blue: 0.66)
+    private let forest = Color(red: 0.075, green: 0.165, blue: 0.12)
+    private var points: [CGPoint] {
+        markers.map { CGPoint(x: CGFloat($0.position.x), y: CGFloat($0.position.z)) }
+    }
 
-            VStack {
-                Text(message).padding().background(.regularMaterial).cornerRadius(12)
-                if let policy = URL(string: "https://www.alwaysgreenturfaz.com/prototypes/yard-measurement/privacy") {
-                    Link("Privacy policy", destination: policy)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 44)
-                        .background(.regularMaterial, in: Capsule())
-                        .buttonStyle(.plain)
-                }
+    private func control(_ title: String, enabled: Bool, primary: Bool = false,
+                         action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .foregroundColor(enabled ? (primary ? forest : .white) : .white.opacity(0.62))
+                .background(enabled && primary ? lime : Color.white.opacity(0.11),
+                            in: RoundedRectangle(cornerRadius: 13))
+        }.buttonStyle(.plain).disabled(!enabled)
+    }
+
+    private var guidance: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack {
+                Label("AGTAZ  /  Yard Measure", systemImage: "leaf.fill")
+                    .font(.subheadline.bold()).foregroundColor(lime)
+                Spacer()
                 if AVCaptureDevice.default(for: .video)?.hasTorch == true {
-                    Button(torch ? "Turn light off" : "Turn light on") { light(!torch) }
-                        .disabled(!ready)
+                    Button { light(!torch) } label: {
+                        Image(systemName: torch ? "flashlight.on.fill" : "flashlight.off.fill")
+                            .frame(width: 44, height: 44)
+                    }.disabled(!ready).accessibilityLabel(torch ? "Turn light off" : "Turn light on")
+                }
+            }
+            Text(message).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Label(stable ? "Ready to mark" : "Finding ground", systemImage: stable ? "checkmark.circle.fill" : "viewfinder")
+                    .foregroundColor(stable ? lime : Color(red: 1, green: 0.84, blue: 0.6))
+                Spacer()
+                Text("\(markers.count) / 64 points")
+            }.font(.caption.weight(.semibold))
+        }.padding(14).background(forest.opacity(0.96), in: RoundedRectangle(cornerRadius: 18))
+    }
+
+    private func controls(_ outline: Outline) -> some View {
+        VStack(spacing: 9) {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("AREA").font(.caption2)
+                    Text(outline.valid ? String(format: "%.1f sq ft", outline.area) : "— sq ft").bold()
                 }
                 Spacer()
-                Text("\(markers.count) points marked")
-                HStack {
-                    Button("Undo") { markers.removeLast().removeFromParentNode() }.disabled(markers.isEmpty)
-                    Button("Mark point", action: mark).disabled(!ready || !stable || markers.count >= 64)
+                VStack(alignment: .trailing, spacing: 3) {
+                    Text("PERIMETER").font(.caption2)
+                    Text(outline.valid ? String(format: "%.1f ft", outline.perimeter) : "— ft").bold()
                 }
-                Button("Finish and Review", action: review).disabled(markers.count < 3)
-            }.buttonStyle(.borderedProminent).padding().background(alignment: .bottom) { Color.white.opacity(0.85).frame(height: 150) }
+            }.monospacedDigit().foregroundColor(lime)
+            DisclosureGroup("Your outline · top view", isExpanded: $expanded) {
+                Canvas { context, size in
+                    let p = outline.fit(size)
+                    guard let first = p.first else { return }
+                    var line = Path()
+                    line.move(to: first)
+                    for point in p.dropFirst() { line.addLine(to: point) }
+                    context.stroke(line, with: .color(forest), lineWidth: 3)
+                    if let last = p.last, p.count >= 3 {
+                        var close = Path()
+                        close.move(to: last)
+                        close.addLine(to: first)
+                        context.stroke(close, with: .color(forest), style: StrokeStyle(lineWidth: 2, dash: [5,4]))
+                    }
+                    for point in p {
+                        context.fill(Path(ellipseIn: CGRect(x: point.x-4, y: point.y-4, width: 8, height: 8)), with: .color(forest))
+                    }
+                }.frame(height: 96).background(lime, in: RoundedRectangle(cornerRadius: 12))
+                Text("Add corners in order. Review closes the dashed edge.").font(.caption)
+            }.tint(lime).font(.subheadline)
+            if !warning.isEmpty || !outline.error.isEmpty {
+                Text(warning.isEmpty ? outline.error : warning).foregroundColor(.yellow).font(.caption)
+            }
+            HStack {
+                control("Add point", enabled: ready && stable && markers.count < 64, primary: true, action: mark)
+                control("Undo", enabled: !markers.isEmpty) {
+                    if let last = markers.popLast() { last.removeFromParentNode() }
+                    warning = ""
+                }
+            }
+            control("Finish and Review", enabled: outline.valid, primary: true, action: review)
+            HStack {
+                Button("Reset") { resetting = true }.disabled(markers.isEmpty)
+                Spacer()
+                if let url = URL(string: "https://www.alwaysgreenturfaz.com/prototypes/yard-measurement/privacy") {
+                    Link("Privacy policy", destination: url)
+                }
+                Spacer()
+                Button("Exit") { if markers.isEmpty { leave() } else { leaving = true } }
+            }.font(.subheadline).frame(minHeight: 44).tint(lime)
+        }.padding(14).background(forest.opacity(0.96), in: RoundedRectangle(cornerRadius: 18))
+    }
+
+    private func leave() {
+        if let url = URL(string: "https://www.alwaysgreenturfaz.com/prototypes/yard-measurement/") {
+            openURL(url)
         }
+    }
+
+    var body: some View {
+            GeometryReader { geo in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        guidance
+                        Spacer(minLength: 72)
+                        controls(Outline(points))
+                    }.frame(minHeight: geo.size.height - 16)
+                }.padding(.horizontal, 14).padding(.vertical, 8)
+            }.foregroundColor(.white)
+        .background {
+            CameraView(view: camera).overlay {
+                Image(systemName: "plus").font(.system(size: 32, weight: .heavy))
+                    .foregroundColor(stable ? lime : .white)
+                    .frame(width: 48, height: 48).background(Color.black.opacity(0.65), in: Circle())
+                    .overlay(Circle().stroke(.white, lineWidth: 2)).accessibilityHidden(true)
+            }.ignoresSafeArea()
+        }
+        .alert("Clear all points?", isPresented: $resetting) {
+            Button("Cancel", role: .cancel) {}
+            Button("Reset", role: .destructive) {
+                markers.forEach { $0.removeFromParentNode() }
+                markers.removeAll()
+                warning = ""
+                resetTarget("Scan the ground again.")
+            }
+        }
+        .alert("Leave this scan?", isPresented: $leaving) {
+            Button("Keep scanning", role: .cancel) {}
+            Button("Exit", role: .destructive) { leave() }
+        } message: { Text("This outline will be discarded.") }
         .task(id: phase) {
             if torch { light(false) }
             samples.removeAll()
@@ -68,6 +176,7 @@ private struct ScannerScreen: View {
             guard !Task.isCancelled else { return }
             markers.forEach { $0.removeFromParentNode() }
             markers.removeAll()
+            warning = ""
             let config = ARWorldTrackingConfiguration()
             config.planeDetection = [.horizontal]
             config.isLightEstimationEnabled = true
@@ -107,14 +216,40 @@ private struct ScannerScreen: View {
         message = tip
     }
 
+    // Only use an estimated horizontal surface close to independently tracked texture.
     private func ground(_ frame: ARFrame) -> ARRaycastResult? {
         guard case .normal = frame.camera.trackingState,
-              CACurrentMediaTime() - frame.timestamp < 0.35,
-              let query = camera.raycastQuery(from: CGPoint(x: camera.bounds.midX, y: camera.bounds.midY), allowing: .existingPlaneGeometry, alignment: .horizontal),
-              let hit = camera.session.raycast(query).first else { return nil }
-        let drop = frame.camera.transform.columns.3.y - hit.worldTransform.columns.3.y
-        guard drop > 0.35, drop < 2.6 else { return nil }
-        return hit
+              CACurrentMediaTime() - frame.timestamp < 0.35 else { return nil }
+        let center = CGPoint(x: camera.bounds.midX, y: camera.bounds.midY)
+        for target in [ARRaycastQuery.Target.existingPlaneGeometry, .estimatedPlane] {
+            guard let query = camera.raycastQuery(from: center, allowing: target, alignment: .horizontal),
+                  let hit = camera.session.raycast(query).first else { continue }
+            let p = position(hit)
+            let drop = frame.camera.transform.columns.3.y - p.y
+            guard drop > 0.35, drop < 2.6 else { return nil }
+            if target == .existingPlaneGeometry { return hit }
+            guard hit.targetAlignment == .horizontal, simd_distance(SIMD3<Float>(frame.camera.transform.columns.3.x, frame.camera.transform.columns.3.y, frame.camera.transform.columns.3.z), p) < 3,
+                  let cloud = frame.rawFeaturePoints else { return nil }
+            var support = 0
+            for point in cloud.points where abs(point.y - p.y) < 0.06 && simd_distance(point, p) < 0.4 {
+                support += 1
+                if support >= 4 { return hit }
+            }
+        }
+        return nil
+    }
+
+    private func scanTip(_ frame: ARFrame?) -> String {
+        guard let frame = frame else { return "Waiting for camera…" }
+        if (frame.lightEstimate?.ambientIntensity ?? 1000) < 350 {
+            return "Low light. Light the ground and scan across a textured edge."
+        }
+        switch frame.camera.trackingState {
+        case .limited(.excessiveMotion): return "Pause and steady your phone."
+        case .limited(.initializing): return "Move the phone slowly side to side, keeping the same patch in view."
+        case .notAvailable: return "Waiting for tracking. Keep your phone steady."
+        default: return "Shield the lens from glare. Slowly scan across a textured patch of ground, then hold still."
+        }
     }
 
     private func position(_ hit: ARRaycastResult) -> SIMD3<Float> {
@@ -124,8 +259,7 @@ private struct ScannerScreen: View {
 
     private func updateTarget() {
         guard let frame = camera.session.currentFrame, let hit = ground(frame) else {
-            let dim = (camera.session.currentFrame?.lightEstimate?.ambientIntensity ?? 1000) < 350
-            resetTarget(dim ? "Low light. Light the ground and slowly sweep across a textured edge." : "Aim down and slowly scan the ground near your feet.")
+            resetTarget(scanTip(camera.session.currentFrame))
             return
         }
         guard frame.timestamp > lastFrame else { return }
@@ -134,18 +268,21 @@ private struct ScannerScreen: View {
         let p = position(hit)
         samples.append(p)
         if samples.count > 4 { samples.removeFirst() }
-        stable = samples.count == 4 && samples.allSatisfy { simd_distance($0, p) < 0.06 }
-        message = stable ? "Ground found. Mark a point on the boundary." : "Hold the crosshair still over the ground."
+        stable = samples.count == 4 && samples.allSatisfy { simd_distance($0, p) < (hit.target == .estimatedPlane ? 0.035 : 0.06) }
+        message = stable ? "Ground found. Tap Add point to mark this corner." : "Hold the crosshair still over the ground."
     }
 
     private func mark() {
         guard stable, let frame = camera.session.currentFrame, let hit = ground(frame),
-              samples.allSatisfy({ simd_distance($0, position(hit)) < 0.06 }) else {
+              samples.count == 4, frame.timestamp - lastFrame <= 0.3,
+              samples.allSatisfy({ simd_distance($0, position(hit)) < (hit.target == .estimatedPlane ? 0.035 : 0.06) }) else {
             resetTarget("Hold still and reacquire the ground.")
             return
         }
         let node = SCNNode(geometry: SCNSphere(radius: 0.04))
-        node.geometry?.firstMaterial?.diffuse.contents = UIColor.systemGreen
+        node.geometry?.firstMaterial?.diffuse.contents = UIColor.white
+        node.geometry?.firstMaterial?.lightingModel = .constant
+        warning = ""
         node.simdTransform = hit.worldTransform
         camera.scene.rootNode.addChildNode(node)
         // Attach each edge to its newest corner so Undo and reset remove both.
@@ -174,8 +311,55 @@ private struct ScannerScreen: View {
         url.fragment = "iosOutline=" + payload
         if let target = url.url {
             openURL(target) { accepted in
-                if !accepted { message = "Could not open the estimator. Try Review again." }
+                if !accepted { warning = "Could not open the estimator. Try Review again." }
             }
         }
+    }
+}
+
+private struct Outline {
+    let points: [CGPoint]
+    var area = 0.0
+    var perimeter = 0.0
+    var error = ""
+    var valid: Bool { points.count >= 3 && error.isEmpty }
+
+    init(_ p: [CGPoint]) {
+        points = p
+        guard p.count >= 3 else { return }
+        func cross(_ a: CGPoint, _ b: CGPoint, _ c: CGPoint) -> CGFloat {
+            (b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x)
+        }
+        func on(_ a: CGPoint, _ b: CGPoint, _ c: CGPoint) -> Bool {
+            abs(cross(a,b,c)) < 1e-8 && c.x >= min(a.x,b.x) && c.x <= max(a.x,b.x)
+                && c.y >= min(a.y,b.y) && c.y <= max(a.y,b.y)
+        }
+        let feet = 3.280839895
+        for i in p.indices {
+            let a = p[i], b = p[(i+1)%p.count]
+            let distance = hypot(b.x-a.x,b.y-a.y)
+            if distance < 0.1 { error = "Keep corners at least 10 cm apart."; return }
+            perimeter += Double(distance)*feet
+            area += Double(a.x*b.y-b.x*a.y)
+            for j in p.indices where j > i+1 && !(i == 0 && j == p.count-1) {
+                let c = p[j], d = p[(j+1)%p.count]
+                if (cross(a,b,c)*cross(a,b,d) < 0 && cross(c,d,a)*cross(c,d,b) < 0)
+                    || on(a,b,c) || on(a,b,d) || on(c,d,a) || on(c,d,b) {
+                    error = "Edges cross. Undo or add the next corner in order."
+                    return
+                }
+            }
+        }
+        area = abs(area)/2
+        if area < 0.1 { error = "Spread the points farther apart." }
+        area *= feet * feet
+    }
+
+    func fit(_ size: CGSize) -> [CGPoint] {
+        guard let first = points.first else { return [] }
+        let bounds = points.reduce(CGRect(origin: first, size: .zero)) { $0.union(CGRect(origin: $1, size: .zero)) }
+        let scale = min((size.width-20)/max(0.01,bounds.width),(size.height-20)/max(0.01,bounds.height))
+        return points.map { CGPoint(x: size.width/2 + ($0.x-bounds.midX)*scale,
+                                    y: size.height/2 + ($0.y-bounds.midY)*scale) }
     }
 }
