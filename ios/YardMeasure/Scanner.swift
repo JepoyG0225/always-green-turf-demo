@@ -15,6 +15,9 @@ private struct CameraView: UIViewRepresentable {
 
 private struct ScannerScreen: View {
     @State private var guide = SCNNode()
+    @State private var dim = false
+    @State private var brightness: CGFloat?
+    @State private var sideLabel = ""
     @State private var showTools = false
     @State private var showTip = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -69,6 +72,8 @@ private struct ScannerScreen: View {
                     Button { light(!torch) } label: {
                         Image(systemName: torch ? "flashlight.on.fill" : "flashlight.off.fill")
                             .frame(width: 44, height: 44)
+                            .foregroundColor(dim && !torch ? .yellow : lime)
+                            .background(dim && !torch ? Color.yellow.opacity(0.18) : Color.clear, in: Circle())
                     }.disabled(!ready).accessibilityLabel(torch ? "Turn light off" : "Turn light on")
                 }
         }.font(.caption.weight(.semibold))
@@ -77,6 +82,12 @@ private struct ScannerScreen: View {
 
     private func controls(_ outline: Outline) -> some View {
         VStack(spacing: 9) {
+            if dim && !showTip {
+                Text(!torch && AVCaptureDevice.default(for: .video)?.hasTorch == true
+                    ? "Low light. Tap the flashlight and move closer."
+                    : "Low light. Aim at a well-lit edge and hold still.")
+                    .font(.caption).foregroundColor(.yellow).multilineTextAlignment(.center)
+            }
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("AREA").font(.caption2)
@@ -160,7 +171,7 @@ private struct ScannerScreen: View {
                             .gesture(SpatialTapGesture(coordinateSpace: .global).onEnded { event in
                                 showTip = false
                                 if showTools { showTools = false; expanded = false; return }
-                                guard ready, tapped == nil, markers.count < 64 else { return }
+                                guard ready, tapped == nil else { return }
                                 pauseHold()
                                 let location = camera.convert(event.location, from: nil)
                                 if stable, hypot(location.x-camera.bounds.midX, location.y-camera.bounds.midY) <= 21,
@@ -169,7 +180,7 @@ private struct ScannerScreen: View {
                                     return
                                 }
                                 tapped = location
-                                deadline = CACurrentMediaTime() + 3.2
+                                deadline = CACurrentMediaTime() + (dim ? 4.5 : 3.2)
                                 resetTarget("Hold still while we check this corner.")
                             })
                         controls(Outline(points))
@@ -199,6 +210,13 @@ private struct ScannerScreen: View {
                 }
                     .frame(width: 42, height: 42)
                     .foregroundColor(stable ? lime : .white)
+                    .overlay {
+                        if !sideLabel.isEmpty && !showTools && !showTip {
+                            Text(sideLabel).font(.subheadline.weight(.semibold)).monospacedDigit()
+                                .fixedSize().padding(.horizontal, 12).padding(.vertical, 6)
+                                .background(forest.opacity(0.94), in: Capsule()).offset(y: 52)
+                        }
+                    }
                     .shadow(color: .black.opacity(0.7), radius: 2, y: 1)
                     .overlay(Circle().trim(from: 0, to: holdProgress)
                         .stroke(lime, lineWidth: 1.6).rotationEffect(.degrees(-90)).padding(-2))
@@ -259,7 +277,7 @@ private struct ScannerScreen: View {
                 config.sceneReconstruction = .mesh
             }
             camera.session.run(config, options: [.resetTracking, .removeExistingAnchors])
-            showTools = false; showTip = true
+            dim = false; brightness = nil; sideLabel = ""; showTools = false; showTip = true
             ready = true
             while !Task.isCancelled {
                 updateTarget()
@@ -287,6 +305,8 @@ private struct ScannerScreen: View {
     }
 
     private func resetTarget(_ tip: String) {
+        sideLabel = ""
+        markers.first?.childNode(withName: "startHalo", recursively: false)?.isHidden = true
         guide.isHidden = true
         stopHold()
         stable = false
@@ -335,9 +355,16 @@ private struct ScannerScreen: View {
         return SIMD3(p.x, p.y, p.z)
     }
 
+    private func atStart(_ p: SIMD3<Float>) -> Bool {
+        guard markers.count >= 3, let first = markers.first?.simdPosition else { return false }
+        return hypot(first.x-p.x,first.z-p.z) < 0.15 && abs(first.y-p.y) < 0.15
+    }
+
     private func updateGuide(_ end: SIMD3<Float>) {
         guard let start = markers.last?.simdPosition else { guide.isHidden = true; return }
         let delta = end - start
+        let inches = Int((hypot(delta.x,delta.z) / 0.0254).rounded())
+        sideLabel = (atStart(end) ? "Close · " : "") + "\(inches/12)′ \(inches%12)″"
         let length = simd_length(delta)
         guard length > 0.01 else { guide.isHidden = true; return }
         if guide.parent == nil {
@@ -369,8 +396,7 @@ private struct ScannerScreen: View {
             guard hypot(old.x-p.x, old.z-p.z) >= 0.15 else { return }
             blockedPoint = nil
         }
-        let first = markers.first?.simdPosition ?? p
-        let nearStart = markers.count >= 3 && hypot(first.x-p.x,first.z-p.z) < 0.15 && abs(first.y-p.y) < 0.15
+        let nearStart = atStart(p)
         if returning != nearStart { stopHold(); returning = nearStart }
         if nearStart { message = "Hold here to finish the outline…" }
         if !nearStart && (markers.count >= 64 || markers.contains(where: { hypot($0.position.x-p.x, $0.position.z-p.z) < 0.1 })) {
@@ -396,7 +422,12 @@ private struct ScannerScreen: View {
     }
 
     private func updateTarget() {
-        if showTools { stopHold(); guide.isHidden = true; return }
+        if let intensity = camera.session.currentFrame?.lightEstimate?.ambientIntensity, intensity.isFinite {
+            let smooth = (brightness ?? intensity) * 0.8 + intensity * 0.2
+            brightness = smooth
+            dim = smooth < (dim ? 450 : 350)
+        }
+        if showTools { resetTarget("Settings"); return }
         if let frame = camera.session.currentFrame, frame.camera.transform.columns.2.y < 0 { showTip = false }
         if tapped != nil && CACurrentMediaTime() > deadline {
             tapped = nil
@@ -413,22 +444,30 @@ private struct ScannerScreen: View {
         lastFrame = frame.timestamp
         let p = position(hit)
         showTip = false
-        updateGuide(p)
         samples.append(p)
-        if samples.count > 3 { samples.removeFirst() }
-        stable = samples.count == 3 && samples.allSatisfy { simd_distance($0, p) < (hit.target == .estimatedPlane ? 0.045 : 0.06) }
+        while samples.count > (dim ? 5 : 3) { samples.removeFirst() }
+        stable = samples.count == (dim ? 5 : 3) && samples.allSatisfy { simd_distance($0, p) < (hit.target == .estimatedPlane ? 0.045 : 0.06) }
+        let snap = stable && atStart(p)
+        markers.first?.childNode(withName: "startHalo", recursively: false)?.isHidden = !snap
+        if stable {
+            updateGuide(snap ? (markers.first?.simdPosition ?? p) : p)
+        } else {
+            sideLabel = ""
+            guide.isHidden = true
+            stopHold()
+        }
         if tapped != nil {
             message = "Hold still to place the flag."
             if stable { mark(); tapped = nil; resetTarget("Aim at the next corner.") }
         } else {
             message = markers.count >= 3 ? "Keep marking or hold aim on the first flag to finish." : "Tap a corner or hold aim still for 2 seconds."
-            dwell(p, frame.timestamp)
+            if stable { dwell(p, frame.timestamp) }
         }
     }
 
     private func mark() {
         guard stable, let frame = camera.session.currentFrame, let hit = ground(frame),
-              samples.count == 3, frame.timestamp - lastFrame <= 0.3,
+              samples.count == (dim ? 5 : 3), frame.timestamp - lastFrame <= 0.3,
               samples.allSatisfy({ simd_distance($0, position(hit)) < (hit.target == .estimatedPlane ? 0.045 : 0.06) }) else {
             resetTarget("Hold still and reacquire the ground.")
             return
@@ -438,7 +477,9 @@ private struct ScannerScreen: View {
         node.geometry?.firstMaterial?.lightingModel = .constant
         warning = ""
         node.simdPosition = position(hit)
-        if let last = markers.last, hypot(node.position.x - last.position.x, node.position.z - last.position.z) < 0.1 {
+        if atStart(node.simdPosition) { askToClose(); return }
+        guard markers.count < 64 else { warning = "Finish or undo a point."; return }
+        if markers.contains(where: { hypot(node.position.x - $0.position.x, node.position.z - $0.position.z) < 0.1 }) {
             warning = "That corner is already marked."
             return
         }
@@ -463,10 +504,16 @@ private struct ScannerScreen: View {
         flag.pivot = SCNMatrix4MakeTranslation(-0.09375, -0.15, 0)
         flag.constraints = [SCNBillboardConstraint()]
         node.addChildNode(flag)
-        if markers.count >= 3, let first = markers.first,
-           hypot(node.position.x - first.position.x, node.position.z - first.position.z) < 0.1 {
-            askToClose()
-            return
+        if markers.isEmpty {
+            let halo = SCNNode(geometry: SCNTorus(ringRadius: 0.12, pipeRadius: 0.008))
+            halo.name = "startHalo"
+            halo.geometry?.firstMaterial?.lightingModel = .constant
+            halo.geometry?.firstMaterial?.diffuse.contents = UIColor.systemGreen
+            halo.isHidden = true
+            if !reduceMotion {
+                halo.runAction(.repeatForever(.sequence([.scale(to: 1.25, duration: 0.5), .scale(to: 0.85, duration: 0.5)])))
+            }
+            node.addChildNode(halo)
         }
         camera.scene.rootNode.addChildNode(node)
         // Attach each edge to its newest corner so Undo and reset remove both.
@@ -484,6 +531,7 @@ private struct ScannerScreen: View {
             }
         }
         markers.append(node)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         resetTarget("Point marked.")
 
     }
