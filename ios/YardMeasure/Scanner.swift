@@ -15,6 +15,9 @@ private struct CameraView: UIViewRepresentable {
 
 private struct ScannerScreen: View {
     @State private var guide = SCNNode()
+    @State private var showTools = false
+    @State private var showTip = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var camera = ARSCNView()
     @State private var markers: [SCNNode] = []
     @State private var message = "Move slowly to find the ground. Tap the ground at each corner."
@@ -57,26 +60,19 @@ private struct ScannerScreen: View {
     }
 
     private var guidance: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack {
-                Label("AGTAZ  /  Yard Measure", systemImage: "leaf.fill")
-                    .font(.subheadline.bold()).foregroundColor(lime)
-                Spacer()
+        HStack(spacing: 12) {
+            Label(stable ? "Ready" : "Finding ground", systemImage: stable ? "checkmark.circle.fill" : "viewfinder")
+                .foregroundColor(stable ? lime : .white)
+            Text("\(markers.count) points")
+            if !ready { Text(message).font(.caption) }
                 if AVCaptureDevice.default(for: .video)?.hasTorch == true {
                     Button { light(!torch) } label: {
                         Image(systemName: torch ? "flashlight.on.fill" : "flashlight.off.fill")
                             .frame(width: 44, height: 44)
                     }.disabled(!ready).accessibilityLabel(torch ? "Turn light off" : "Turn light on")
                 }
-            }
-            Text(message).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-            HStack {
-                Label(stable ? "Ready to mark" : "Finding ground", systemImage: stable ? "checkmark.circle.fill" : "viewfinder")
-                    .foregroundColor(stable ? lime : Color(red: 1, green: 0.84, blue: 0.6))
-                Spacer()
-                Text("\(markers.count) / 64 points")
-            }.font(.caption.weight(.semibold))
-        }.padding(14).background(forest.opacity(0.96), in: RoundedRectangle(cornerRadius: 18))
+        }.font(.caption.weight(.semibold))
+         .padding(.horizontal, 16).frame(minHeight: 44).background(forest.opacity(0.9), in: Capsule())
     }
 
     private func controls(_ outline: Outline) -> some View {
@@ -92,6 +88,7 @@ private struct ScannerScreen: View {
                     Text(outline.valid ? String(format: "%.1f ft", outline.perimeter) : "— ft").bold()
                 }
             }.monospacedDigit().foregroundColor(lime)
+            if showTools {
             DisclosureGroup("Your outline · top view", isExpanded: $expanded) {
                 Canvas { context, size in
                     let p = outline.fit(size)
@@ -112,24 +109,36 @@ private struct ScannerScreen: View {
                 }.frame(height: 96).background(lime, in: RoundedRectangle(cornerRadius: 12))
                 Text("Mark each corner once. Finish connects the last to the first.").font(.caption)
             }.tint(lime).font(.subheadline)
+            }
             if !warning.isEmpty || !outline.error.isEmpty {
                 Text(warning.isEmpty ? outline.error : warning).foregroundColor(.yellow).font(.caption)
             }
+            if showTools {
             HStack {
                 control("Undo", enabled: !markers.isEmpty) {
-                    pauseHold(); tapped = nil
+                    showTools = false; expanded = false; pauseHold(); tapped = nil
                     if let last = markers.popLast() { last.removeFromParentNode(); guide.isHidden = true }
                     warning = ""
                 }
+                control("Reset", enabled: !markers.isEmpty) {
+                    showTools = false; expanded = false; pauseHold(); tapped = nil; resetting = true
+                }
             }
-            control("Finish and Review", enabled: markers.count >= 3, primary: true, action: askToClose)
-            HStack {
-                Button("Reset") { pauseHold(); tapped = nil; resetting = true }.disabled(markers.isEmpty)
-                Spacer()
                 if let url = URL(string: "https://www.alwaysgreenturfaz.com/prototypes/yard-measurement/privacy") {
                     Link("Privacy policy", destination: url)
                 }
-                Spacer()
+
+            }
+            HStack(spacing: 8) {
+                Button {
+                    pauseHold(); tapped = nil; showTip = false
+                    expanded = false
+                    showTools.toggle()
+                } label: {
+                    Image(systemName: "slider.horizontal.3").frame(width: 44, height: 44)
+                        .background(Color.white.opacity(showTools ? 0.24 : 0.1), in: Circle())
+                }.accessibilityLabel(showTools ? "Close scan settings" : "Scan settings")
+                control("Finish and Review", enabled: markers.count >= 3, primary: true, action: askToClose)
                 Button("Exit") { pauseHold(); tapped = nil; if markers.isEmpty { leave() } else { leaving = true } }
             }.font(.subheadline).frame(minHeight: 44).tint(lime)
         }.padding(14).background(forest.opacity(0.96), in: RoundedRectangle(cornerRadius: 18))
@@ -149,6 +158,8 @@ private struct ScannerScreen: View {
                         Color.clear.frame(minHeight: 130, maxHeight: .infinity)
                             .contentShape(Rectangle())
                             .gesture(SpatialTapGesture(coordinateSpace: .global).onEnded { event in
+                                showTip = false
+                                if showTools { showTools = false; expanded = false; return }
                                 guard ready, tapped == nil, markers.count < 64 else { return }
                                 pauseHold()
                                 let location = camera.convert(event.location, from: nil)
@@ -168,6 +179,16 @@ private struct ScannerScreen: View {
         .background {
             CameraView(view: camera).overlay {
                 ZStack {
+                    if !showTools && (holdPoint != nil || tapped != nil) {
+                        TimelineView(.animation(minimumInterval: 1.0/30.0, paused: reduceMotion)) { clock in
+                            let turn = clock.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.65) / 1.65
+                            ZStack {
+                                Circle().trim(from: 0.12, to: 0.37).stroke(lineWidth: 1.5)
+                                Circle().trim(from: 0.62, to: 0.87).stroke(lineWidth: 1.5)
+                            }.frame(width: 58, height: 58)
+                             .rotationEffect(.degrees(reduceMotion ? 0 : turn * 360))
+                        }.frame(width: 58, height: 58)
+                    }
                     Circle().fill(Color.black.opacity(0.16)).frame(width: 30, height: 30)
                     Circle().stroke(lineWidth: 1.35).frame(width: 30, height: 30)
                     ForEach(0..<4, id: \.self) { tick in
@@ -183,6 +204,20 @@ private struct ScannerScreen: View {
                         .stroke(lime, lineWidth: 1.6).rotationEffect(.degrees(-90)).padding(-2))
                     .allowsHitTesting(false).accessibilityHidden(true)
             }.ignoresSafeArea()
+        }
+        .overlay {
+            if showTip {
+                VStack(spacing: 5) {
+                    Text("Point down at the ground").bold().foregroundColor(lime)
+                    Text("Tap a corner or hold still for 2 seconds. Return to the first flag to finish.").foregroundColor(.white)
+                }.font(.subheadline).multilineTextAlignment(.center).padding(16)
+                 .frame(maxWidth: 300).background(forest.opacity(0.95), in: RoundedRectangle(cornerRadius: 20))
+                 .allowsHitTesting(false)
+                 .task {
+                     try? await Task.sleep(nanoseconds: 3_500_000_000)
+                     if !Task.isCancelled { showTip = false }
+                 }
+            }
         }
         .alert("Close the shape?", isPresented: $confirmClose) {
             Button("Finish and Review") { if Outline(points).valid { review() } }
@@ -224,6 +259,7 @@ private struct ScannerScreen: View {
                 config.sceneReconstruction = .mesh
             }
             camera.session.run(config, options: [.resetTracking, .removeExistingAnchors])
+            showTools = false; showTip = true
             ready = true
             while !Task.isCancelled {
                 updateTarget()
@@ -360,6 +396,8 @@ private struct ScannerScreen: View {
     }
 
     private func updateTarget() {
+        if showTools { stopHold(); guide.isHidden = true; return }
+        if let frame = camera.session.currentFrame, frame.camera.transform.columns.2.y < 0 { showTip = false }
         if tapped != nil && CACurrentMediaTime() > deadline {
             tapped = nil
             warning = "No flag placed. Scan a nearby edge slowly, then tap the green +."
@@ -374,6 +412,7 @@ private struct ScannerScreen: View {
         if frame.timestamp - lastFrame > 0.3 { stopHold(); samples.removeAll() }
         lastFrame = frame.timestamp
         let p = position(hit)
+        showTip = false
         updateGuide(p)
         samples.append(p)
         if samples.count > 3 { samples.removeFirst() }
