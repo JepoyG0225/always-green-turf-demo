@@ -14,11 +14,16 @@ private struct CameraView: UIViewRepresentable {
 }
 
 private struct ScannerScreen: View {
+    @State private var guide = SCNNode()
     @State private var camera = ARSCNView()
     @State private var markers: [SCNNode] = []
     @State private var message = "Move slowly to find the ground. Tap the ground at each corner."
     @State private var ready = false
     @State private var torch = false
+    @State private var holdStart: TimeInterval = 0
+    @State private var holdPoint: SIMD3<Float>?
+    @State private var blockedPoint: SIMD3<Float>?
+    @State private var holdProgress: CGFloat = 0
     @State private var tapped: CGPoint?
     @State private var deadline: CFTimeInterval = 0
     @State private var stable = false
@@ -111,20 +116,20 @@ private struct ScannerScreen: View {
             }
             HStack {
                 control("Undo", enabled: !markers.isEmpty) {
-                    tapped = nil
-                    if let last = markers.popLast() { last.removeFromParentNode() }
+                    pauseHold(); tapped = nil
+                    if let last = markers.popLast() { last.removeFromParentNode(); guide.isHidden = true }
                     warning = ""
                 }
             }
             control("Finish and Review", enabled: markers.count >= 3, primary: true, action: askToClose)
             HStack {
-                Button("Reset") { tapped = nil; resetting = true }.disabled(markers.isEmpty)
+                Button("Reset") { pauseHold(); tapped = nil; resetting = true }.disabled(markers.isEmpty)
                 Spacer()
                 if let url = URL(string: "https://www.alwaysgreenturfaz.com/prototypes/yard-measurement/privacy") {
                     Link("Privacy policy", destination: url)
                 }
                 Spacer()
-                Button("Exit") { tapped = nil; if markers.isEmpty { leave() } else { leaving = true } }
+                Button("Exit") { pauseHold(); tapped = nil; if markers.isEmpty { leave() } else { leaving = true } }
             }.font(.subheadline).frame(minHeight: 44).tint(lime)
         }.padding(14).background(forest.opacity(0.96), in: RoundedRectangle(cornerRadius: 18))
     }
@@ -144,6 +149,7 @@ private struct ScannerScreen: View {
                             .contentShape(Rectangle())
                             .gesture(SpatialTapGesture(coordinateSpace: .global).onEnded { event in
                                 guard ready, tapped == nil, markers.count < 64 else { return }
+                                pauseHold()
                                 tapped = camera.convert(event.location, from: nil)
                                 deadline = CACurrentMediaTime() + 1.5
                                 resetTarget("Hold still while we check this corner.")
@@ -153,7 +159,15 @@ private struct ScannerScreen: View {
                 }.padding(.horizontal, 14).padding(.vertical, 8)
             }.foregroundColor(.white)
         .background {
-            CameraView(view: camera).ignoresSafeArea()
+            CameraView(view: camera).overlay {
+                Image(systemName: "plus").font(.system(size: 28, weight: .bold))
+                    .foregroundColor(stable ? lime : .white)
+                    .frame(width: 42, height: 42).background(Color.black.opacity(0.6), in: Circle())
+                    .overlay(Circle().stroke(.white, lineWidth: 2))
+                    .overlay(Circle().trim(from: 0, to: holdProgress)
+                        .stroke(lime, lineWidth: 4).rotationEffect(.degrees(-90)).padding(-4))
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }.ignoresSafeArea()
         }
         .alert("Close the shape?", isPresented: $confirmClose) {
             Button("Finish and Review") { if Outline(points).valid { review() } }
@@ -165,7 +179,7 @@ private struct ScannerScreen: View {
             Button("Cancel", role: .cancel) {}
             Button("Reset", role: .destructive) {
                 markers.forEach { $0.removeFromParentNode() }
-                markers.removeAll()
+                markers.removeAll(); guide.isHidden = true
                 warning = ""
                 resetTarget("Scan the ground again.")
             }
@@ -179,14 +193,14 @@ private struct ScannerScreen: View {
             samples.removeAll()
             stable = false
             lastFrame = 0
-            tapped = nil; camera.session.pause()
+            stopHold(); blockedPoint = nil; tapped = nil; camera.session.pause()
             ready = false
             guard phase == .active else { return }
             guard ARWorldTrackingConfiguration.isSupported else { message = "This device requires manual measurements."; return }
             guard await AVCaptureDevice.requestAccess(for: .video) else { message = "Allow camera access in Settings or enter dimensions on the website."; return }
             guard !Task.isCancelled else { return }
             markers.forEach { $0.removeFromParentNode() }
-            markers.removeAll()
+            markers.removeAll(); guide.isHidden = true
             warning = ""
             let config = ARWorldTrackingConfiguration()
             config.planeDetection = [.horizontal]
@@ -203,7 +217,7 @@ private struct ScannerScreen: View {
         }
         .onDisappear {
             if torch { light(false) }
-            tapped = nil; camera.session.pause()
+            stopHold(); blockedPoint = nil; tapped = nil; camera.session.pause()
         }
     }
 
@@ -222,6 +236,8 @@ private struct ScannerScreen: View {
     }
 
     private func resetTarget(_ tip: String) {
+        guide.isHidden = true
+        stopHold()
         stable = false
         samples.removeAll()
         message = tip
@@ -268,6 +284,57 @@ private struct ScannerScreen: View {
         return SIMD3(p.x, p.y, p.z)
     }
 
+    private func updateGuide(_ end: SIMD3<Float>) {
+        guard let start = markers.last?.simdPosition else { guide.isHidden = true; return }
+        let delta = end - start
+        let length = simd_length(delta)
+        guard length > 0.01 else { guide.isHidden = true; return }
+        if guide.parent == nil {
+            let line = SCNCylinder(radius: 0.004, height: 1)
+            line.firstMaterial?.lightingModel = .constant
+            line.firstMaterial?.diffuse.contents = UIColor.white
+            guide.geometry = line
+            camera.scene.rootNode.addChildNode(guide)
+        }
+        guide.simdScale = SIMD3<Float>(1, length, 1)
+        guide.simdPosition = start + delta * 0.5
+        guide.simdOrientation = simd_quatf(from: SIMD3<Float>(0,1,0), to: delta / length)
+        guide.isHidden = false
+    }
+
+    private func stopHold() {
+        holdPoint = nil
+        holdProgress = 0
+    }
+
+    private func pauseHold() {
+        blockedPoint = samples.last ?? holdPoint ?? blockedPoint
+        stopHold()
+    }
+
+    private func dwell(_ p: SIMD3<Float>, _ time: TimeInterval) {
+        guard markers.count < 64, !confirmClose, !resetting, !leaving, ready else { stopHold(); return }
+        if let old = blockedPoint {
+            guard hypot(old.x-p.x, old.z-p.z) >= 0.15 else { return }
+            blockedPoint = nil
+        }
+        if markers.contains(where: { hypot($0.position.x-p.x, $0.position.z-p.z) < 0.1 }) {
+            stopHold()
+            return
+        }
+        guard let start = holdPoint, simd_distance(start,p) <= 0.04 else {
+            holdPoint = p
+            holdStart = time
+            holdProgress = 0
+            return
+        }
+        holdProgress = CGFloat(min(1, (time-holdStart)/2))
+        if stable && time-holdStart > 2 {
+            pauseHold()
+            mark()
+        }
+    }
+
     private func updateTarget() {
         if tapped != nil && CACurrentMediaTime() > deadline {
             tapped = nil
@@ -280,9 +347,10 @@ private struct ScannerScreen: View {
             return
         }
         guard frame.timestamp > lastFrame else { return }
-        if frame.timestamp - lastFrame > 0.3 { samples.removeAll() }
+        if frame.timestamp - lastFrame > 0.3 { stopHold(); samples.removeAll() }
         lastFrame = frame.timestamp
         let p = position(hit)
+        updateGuide(p)
         samples.append(p)
         if samples.count > 4 { samples.removeFirst() }
         stable = samples.count == 4 && samples.allSatisfy { simd_distance($0, p) < (hit.target == .estimatedPlane ? 0.035 : 0.06) }
@@ -290,7 +358,8 @@ private struct ScannerScreen: View {
             message = "Hold still to place the flag."
             if stable { mark(); tapped = nil }
         } else {
-            message = "Tap the ground at each corner to place a flag."
+            message = "Tap a corner or hold aim still for 2 seconds."
+            dwell(p, frame.timestamp)
         }
     }
 
@@ -310,24 +379,26 @@ private struct ScannerScreen: View {
             warning = "That corner is already marked."
             return
         }
-        let pole = SCNNode(geometry: SCNCylinder(radius: 0.005, height: 0.27))
-        pole.position.y = 0.135
-        pole.geometry?.firstMaterial?.lightingModel = .constant
-        pole.geometry?.firstMaterial?.diffuse.contents = UIColor.white
-        node.addChildNode(pole)
-        let path = UIBezierPath()
-        path.move(to: .zero)
-        path.addLine(to: CGPoint(x: 0.17, y: -0.053))
-        path.addLine(to: CGPoint(x: 0, y: -0.11))
-        path.close()
-        let flag = SCNNode(geometry: SCNShape(path: path, extrusionDepth: 0.002))
-        flag.position.y = 0.27
-        flag.geometry?.firstMaterial?.lightingModel = .constant
-        flag.geometry?.firstMaterial?.diffuse.contents = UIColor(red: 0.06, green: 0.86, blue: 0.26, alpha: 1)
-        flag.geometry?.firstMaterial?.isDoubleSided = true
-        let billboard = SCNBillboardConstraint()
-        billboard.freeAxes = .Y
-        flag.constraints = [billboard]
+        let artwork = UIGraphicsImageRenderer(size: CGSize(width: 76, height: 96)).image { _ in
+            let path = UIBezierPath()
+            path.move(to: CGPoint(x: 8, y: 94))
+            path.addLine(to: CGPoint(x: 8, y: 4))
+            path.addLine(to: CGPoint(x: 71, y: 26))
+            path.addLine(to: CGPoint(x: 8, y: 48))
+            UIColor(red: 0.027, green: 0.329, blue: 0.216, alpha: 1).setFill()
+            path.fill()
+            UIColor.white.setStroke()
+            path.lineWidth = 5
+            path.lineJoinStyle = .round
+            path.stroke()
+        }
+        let plane = SCNPlane(width: 0.2375, height: 0.3)
+        plane.firstMaterial?.lightingModel = .constant
+        plane.firstMaterial?.diffuse.contents = artwork
+        plane.firstMaterial?.isDoubleSided = true
+        let flag = SCNNode(geometry: plane)
+        flag.pivot = SCNMatrix4MakeTranslation(-0.09375, -0.15, 0)
+        flag.constraints = [SCNBillboardConstraint()]
         node.addChildNode(flag)
         if markers.count >= 3, let first = markers.first,
            hypot(node.position.x - first.position.x, node.position.z - first.position.z) < 0.1 {
@@ -355,7 +426,7 @@ private struct ScannerScreen: View {
     }
 
     private func askToClose() {
-        tapped = nil
+        pauseHold(); tapped = nil
         let outline = Outline(points)
         guard outline.valid else { warning = outline.error; return }
         warning = ""
