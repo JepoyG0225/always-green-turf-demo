@@ -20,6 +20,7 @@ private struct ScannerScreen: View {
     @State private var message = "Move slowly to find the ground. Tap the ground at each corner."
     @State private var ready = false
     @State private var torch = false
+    @State private var returning = false
     @State private var holdStart: TimeInterval = 0
     @State private var holdPoint: SIMD3<Float>?
     @State private var blockedPoint: SIMD3<Float>?
@@ -166,12 +167,20 @@ private struct ScannerScreen: View {
             }.foregroundColor(.white)
         .background {
             CameraView(view: camera).overlay {
-                Image(systemName: "plus").font(.system(size: 28, weight: .bold))
+                ZStack {
+                    Circle().fill(Color.black.opacity(0.16)).frame(width: 30, height: 30)
+                    Circle().stroke(lineWidth: 1.35).frame(width: 30, height: 30)
+                    ForEach(0..<4, id: \.self) { tick in
+                        Capsule().frame(width: 1.35, height: 9).offset(y: -15.5)
+                            .rotationEffect(.degrees(Double(tick) * 90))
+                    }
+                    Circle().frame(width: 3.3, height: 3.3)
+                }
+                    .frame(width: 42, height: 42)
                     .foregroundColor(stable ? lime : .white)
-                    .frame(width: 42, height: 42).background(Color.black.opacity(0.6), in: Circle())
-                    .overlay(Circle().stroke(.white, lineWidth: 2))
+                    .shadow(color: .black.opacity(0.7), radius: 2, y: 1)
                     .overlay(Circle().trim(from: 0, to: holdProgress)
-                        .stroke(lime, lineWidth: 4).rotationEffect(.degrees(-90)).padding(-4))
+                        .stroke(lime, lineWidth: 1.6).rotationEffect(.degrees(-90)).padding(-2))
                     .allowsHitTesting(false).accessibilityHidden(true)
             }.ignoresSafeArea()
         }
@@ -319,12 +328,16 @@ private struct ScannerScreen: View {
     }
 
     private func dwell(_ p: SIMD3<Float>, _ time: TimeInterval) {
-        guard markers.count < 64, !confirmClose, !resetting, !leaving, ready else { stopHold(); return }
+        guard !confirmClose, !resetting, !leaving, ready else { stopHold(); return }
         if let old = blockedPoint {
             guard hypot(old.x-p.x, old.z-p.z) >= 0.15 else { return }
             blockedPoint = nil
         }
-        if markers.contains(where: { hypot($0.position.x-p.x, $0.position.z-p.z) < 0.1 }) {
+        let first = markers.first?.simdPosition ?? p
+        let nearStart = markers.count >= 3 && hypot(first.x-p.x,first.z-p.z) < 0.15 && abs(first.y-p.y) < 0.15
+        if returning != nearStart { stopHold(); returning = nearStart }
+        if nearStart { message = "Hold here to finish the outline…" }
+        if !nearStart && (markers.count >= 64 || markers.contains(where: { hypot($0.position.x-p.x, $0.position.z-p.z) < 0.1 })) {
             stopHold()
             return
         }
@@ -337,7 +350,12 @@ private struct ScannerScreen: View {
         holdProgress = CGFloat(min(1, (time-holdStart)/2))
         if stable && time-holdStart > 2 {
             pauseHold()
-            mark()
+            if nearStart {
+                let outline = Outline(points)
+                guard outline.valid else { warning = outline.error; return }
+                warning = ""
+                review()
+            } else { mark() }
         }
     }
 
@@ -364,7 +382,7 @@ private struct ScannerScreen: View {
             message = "Hold still to place the flag."
             if stable { mark(); tapped = nil; resetTarget("Aim at the next corner.") }
         } else {
-            message = "Tap a corner or hold aim still for 2 seconds."
+            message = markers.count >= 3 ? "Keep marking or hold aim on the first flag to finish." : "Tap a corner or hold aim still for 2 seconds."
             dwell(p, frame.timestamp)
         }
     }
@@ -428,7 +446,7 @@ private struct ScannerScreen: View {
         }
         markers.append(node)
         resetTarget("Point marked.")
-        if markers.count == 4 { askToClose() }
+
     }
 
     private func askToClose() {
