@@ -150,8 +150,14 @@ private struct ScannerScreen: View {
                             .gesture(SpatialTapGesture(coordinateSpace: .global).onEnded { event in
                                 guard ready, tapped == nil, markers.count < 64 else { return }
                                 pauseHold()
-                                tapped = camera.convert(event.location, from: nil)
-                                deadline = CACurrentMediaTime() + 1.5
+                                let location = camera.convert(event.location, from: nil)
+                                if stable, hypot(location.x-camera.bounds.midX, location.y-camera.bounds.midY) <= 21,
+                                   CACurrentMediaTime() - lastFrame < 0.15 {
+                                    mark()
+                                    return
+                                }
+                                tapped = location
+                                deadline = CACurrentMediaTime() + 3.2
                                 resetTarget("Hold still while we check this corner.")
                             })
                         controls(Outline(points))
@@ -258,9 +264,9 @@ private struct ScannerScreen: View {
             guard hit.targetAlignment == .horizontal, simd_distance(SIMD3<Float>(frame.camera.transform.columns.3.x, frame.camera.transform.columns.3.y, frame.camera.transform.columns.3.z), p) < 3,
                   let cloud = frame.rawFeaturePoints else { return nil }
             var support = 0
-            for point in cloud.points where abs(point.y - p.y) < 0.06 && simd_distance(point, p) < 0.4 {
+            for point in cloud.points where abs(point.y - p.y) < 0.06 && simd_distance(point, p) < 0.55 {
                 support += 1
-                if support >= 4 { return hit }
+                if support >= 3 { return hit }
             }
         }
         return nil
@@ -322,7 +328,7 @@ private struct ScannerScreen: View {
             stopHold()
             return
         }
-        guard let start = holdPoint, simd_distance(start,p) <= 0.04 else {
+        guard let start = holdPoint, simd_distance(start,p) <= 0.065 else {
             holdPoint = p
             holdStart = time
             holdProgress = 0
@@ -338,7 +344,7 @@ private struct ScannerScreen: View {
     private func updateTarget() {
         if tapped != nil && CACurrentMediaTime() > deadline {
             tapped = nil
-            warning = "No flag placed. Move closer and tap the ground again."
+            warning = "No flag placed. Scan a nearby edge slowly, then tap the green +."
             resetTarget("Scan the ground.")
             return
         }
@@ -352,11 +358,11 @@ private struct ScannerScreen: View {
         let p = position(hit)
         updateGuide(p)
         samples.append(p)
-        if samples.count > 4 { samples.removeFirst() }
-        stable = samples.count == 4 && samples.allSatisfy { simd_distance($0, p) < (hit.target == .estimatedPlane ? 0.035 : 0.06) }
+        if samples.count > 3 { samples.removeFirst() }
+        stable = samples.count == 3 && samples.allSatisfy { simd_distance($0, p) < (hit.target == .estimatedPlane ? 0.045 : 0.06) }
         if tapped != nil {
             message = "Hold still to place the flag."
-            if stable { mark(); tapped = nil }
+            if stable { mark(); tapped = nil; resetTarget("Aim at the next corner.") }
         } else {
             message = "Tap a corner or hold aim still for 2 seconds."
             dwell(p, frame.timestamp)
@@ -365,8 +371,8 @@ private struct ScannerScreen: View {
 
     private func mark() {
         guard stable, let frame = camera.session.currentFrame, let hit = ground(frame),
-              samples.count == 4, frame.timestamp - lastFrame <= 0.3,
-              samples.allSatisfy({ simd_distance($0, position(hit)) < (hit.target == .estimatedPlane ? 0.035 : 0.06) }) else {
+              samples.count == 3, frame.timestamp - lastFrame <= 0.3,
+              samples.allSatisfy({ simd_distance($0, position(hit)) < (hit.target == .estimatedPlane ? 0.045 : 0.06) }) else {
             resetTarget("Hold still and reacquire the ground.")
             return
         }
